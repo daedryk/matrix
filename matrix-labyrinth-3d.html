@@ -1,0 +1,1883 @@
+<!doctype html>
+<!--
+  Matrix Labyrinth 3D
+  Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.
+  A first-person raycasting labyrinth of living Mandelbrot fractal walls.
+  Single self-contained HTML file: no dependencies, no build step.
+  Open it in any modern browser, or drop it into a GitHub Pages repository.
+  Licence: MIT — please keep the credit above (and in the footer) intact.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="author" content="daedryk (Zoran Pleterski), built with Zora, his Muse" />
+    <meta name="description" content="Matrix Labyrinth 3D — a first-person labyrinth of living Mandelbrot fractal walls. Game design by daedryk (Zoran Pleterski), built with Zora, his Muse." />
+    <link rel="icon" href="data:," />
+    <title>Matrix Labyrinth 3D — by daedryk</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #030805;
+        --surface: #0a1410;
+        --text: #d8ffe2;
+        --dim: #7fae8f;
+        --border: #1d3a28;
+        --green: #39ff7a;
+        --red: #ff3b4e;
+        --blue: #38b6ff;
+        --amber: #ffb02e;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        overscroll-behavior: none;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font: inherit; min-height: 2.25rem; }
+      button { cursor: pointer; }
+      .app {
+        max-width: 60rem;
+        margin: 0 auto;
+        height: 100%;
+        height: calc(100dvh - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex;
+        flex-direction: column;
+      }
+      header { padding: 0.5rem 0.75rem 0; }
+      .hud-row { display: flex; align-items: center; gap: 0.5rem; }
+      .stance-dot {
+        width: 0.875rem; height: 0.875rem; flex: none; border-radius: 999px;
+        filter: blur(1px); background: var(--green); box-shadow: 0 0 10px var(--green);
+      }
+      .hp-wrap { flex: 1; min-width: 0; }
+      .hp-labels {
+        display: flex; justify-content: space-between;
+        font-size: 11px; color: var(--dim);
+      }
+      .hp-bar { height: 0.625rem; overflow: hidden; border-radius: 4px; background: rgba(255,255,255,0.1); }
+      .hp-fill {
+        height: 100%; border-radius: 4px; width: 100%;
+        background: var(--green); box-shadow: 0 0 8px rgba(57,255,122,0.7);
+        transition: width 150ms;
+      }
+      .chip-btn {
+        flex: none; border-radius: 0.5rem; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text);
+        padding: 0.375rem 0.625rem; font-size: 12px;
+      }
+      .hud-stats {
+        margin-top: 0.375rem; display: flex; flex-wrap: wrap; align-items: center;
+        gap: 0.25rem 0.75rem; font-size: 11px; color: var(--dim);
+      }
+      .ammo { display: inline-flex; align-items: center; gap: 4px; }
+      .pip { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+      .pip.on { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+      .view-fill { flex: 1; min-height: 0; padding: 0.25rem 0.5rem 0; }
+      .view { position: relative; height: 100%; width: 100%; overflow: hidden; border-radius: 0.75rem; }
+      canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+      .status-pill {
+        position: absolute; left: 0.5rem; top: 0.5rem; pointer-events: none;
+        border-radius: 999px; border: 1px solid rgba(56,182,255,0.6);
+        background: rgba(0,0,0,0.7); padding: 0.25rem 0.75rem;
+        font-size: 11px; letter-spacing: 0.05em; color: #9fdcff;
+      }
+      .look-btn {
+        position: absolute; bottom: 0.5rem; width: 2.75rem; height: 2.75rem;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 999px; border: 1px solid var(--border);
+        background: rgba(0,0,0,0.55); color: var(--dim);
+        font-size: 14px; font-weight: 700;
+      }
+      .look-left { left: 0.5rem; }
+      .look-right { right: 0.5rem; }
+      .chat-panel {
+        position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.5rem;
+        display: flex; flex-direction: column; max-height: 52%;
+        border-radius: 0.75rem; border: 1px solid var(--border);
+        background: rgba(0,0,0,0.85);
+      }
+      .chat-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem 0.75rem; font-size: 12px; line-height: 1.55; }
+      .chat-msgs p { margin: 0 0 2px; overflow-wrap: anywhere; }
+      .chat-msgs .system { color: var(--dim); font-style: italic; }
+      .chat-msgs .from-player { color: var(--green); }
+      .chat-msgs .from-bot { color: #9fe8b4; }
+      .chat-msgs .from-system { color: var(--blue); }
+      .chat-form { display: flex; gap: 0.5rem; border-top: 1px solid var(--border); padding: 0.5rem; }
+      .chat-form input {
+        flex: 1; min-width: 0; border-radius: 0.5rem; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text);
+        padding: 0.375rem 0.625rem; font-size: 14px; outline: none;
+      }
+      .send-btn {
+        flex: none; border: 0; border-radius: 0.5rem; background: var(--green);
+        color: #03150a; padding: 0.375rem 0.75rem; font-size: 14px; font-weight: 700;
+      }
+      .overlay {
+        position: absolute; inset: 0; display: flex; align-items: center;
+        justify-content: center; background: rgba(0,0,0,0.8); padding: 1rem;
+      }
+      .overlay-card {
+        max-height: 100%; overflow-y: auto; border-radius: 1rem;
+        border: 1px solid var(--border); background: var(--surface);
+        padding: 1rem; font-size: 14px; line-height: 1.6; max-width: 34rem;
+      }
+      .overlay-card h2 { margin: 0 0 0.5rem; font-size: 16px; color: var(--green); }
+      .overlay-card ul { margin: 0; padding-left: 1.25rem; }
+      .overlay-card li { margin-bottom: 0.375rem; }
+      .overlay-card .credits { color: var(--dim); font-size: 12px; margin-top: 0.75rem; }
+      .big-btn {
+        margin-top: 0.75rem; width: 100%; border: 0; border-radius: 0.5rem;
+        background: var(--green); color: #03150a; padding: 0.625rem;
+        font-weight: 700;
+      }
+      .export-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
+      .export-btn {
+        flex: 1; min-width: 10rem; border-radius: 0.5rem;
+        border: 1px solid rgba(57,255,122,0.7); background: rgba(57,255,122,0.12);
+        color: var(--green); padding: 0.5rem; font-size: 12px; font-weight: 700;
+      }
+      .over-card { text-align: center; width: 100%; max-width: 24rem; border-color: rgba(255,59,78,0.5); }
+      .over-card h2 { color: var(--red); font-size: 20px; }
+      .over-card .summary { color: var(--dim); font-size: 14px; }
+      .best-runs { margin-top: 0.75rem; text-align: left; font-size: 12px; color: var(--dim); }
+      .best-runs p { margin: 2px 0; }
+      .best-runs .best-title { letter-spacing: 0.08em; margin-bottom: 4px; }
+      footer.controls { padding: 0.25rem 0.75rem 0.5rem; }
+      .controls-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; }
+      .joystick {
+        position: relative; width: 6rem; height: 6rem; flex: none;
+        touch-action: none; border-radius: 999px;
+        border: 1px solid var(--border); background: rgba(10,20,16,0.8);
+      }
+      .joy-knob {
+        position: absolute; left: 50%; top: 50%; width: 2.75rem; height: 2.75rem;
+        border-radius: 999px; border: 1px solid rgba(57,255,122,0.7);
+        background: rgba(57,255,122,0.2); box-shadow: 0 0 12px rgba(57,255,122,0.5);
+        transform: translate(-50%, -50%);
+      }
+      .mid-controls {
+        flex: 1; min-width: 0; display: flex; flex-direction: column;
+        align-items: center; gap: 0.375rem;
+      }
+      .spell-target {
+        margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+        white-space: nowrap; font-size: 11px; color: var(--dim);
+      }
+      .spell-row { display: flex; gap: 0.5rem; }
+      .ally-btn, .challenge-btn {
+        border-radius: 0.75rem; padding: 0.625rem 0.75rem;
+        font-size: 12px; font-weight: 700;
+      }
+      .ally-btn { border: 1px solid rgba(57,255,122,0.7); background: rgba(57,255,122,0.15); color: var(--green); }
+      .challenge-btn { border: 1px solid rgba(255,59,78,0.7); background: rgba(255,59,78,0.15); color: var(--red); }
+      .keys-hint { margin: 0; font-size: 10px; color: var(--dim); display: none; }
+      @media (min-width: 640px) { .keys-hint { display: block; } }
+      .fire-btn {
+        width: 6rem; height: 6rem; flex: none; touch-action: none; user-select: none;
+        -webkit-user-select: none; border-radius: 999px;
+        border: 1px solid rgba(255,176,46,0.8); background: rgba(255,176,46,0.2);
+        color: var(--amber); font-size: 14px; font-weight: 700;
+        box-shadow: 0 0 16px rgba(255,176,46,0.35);
+      }
+      .credits-bar {
+        padding: 0 0.75rem 0.5rem; text-align: center;
+        font-size: 10px; color: var(--dim);
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="hud-row">
+          <span class="stance-dot" id="stanceDot" aria-hidden="true"></span>
+          <div class="hp-wrap">
+            <div class="hp-labels">
+              <span id="hpText">HP 100/100</span>
+              <span id="stanceText">FRIEND · green</span>
+            </div>
+            <div class="hp-bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hpBar">
+              <div class="hp-fill" id="hpFill"></div>
+            </div>
+          </div>
+          <button type="button" class="chip-btn" id="chatBtn" aria-label="Open chat">CHAT</button>
+          <button type="button" class="chip-btn" id="helpBtn" aria-label="How to play">?</button>
+        </div>
+        <div class="hud-stats">
+          <span class="ammo" id="ammoPips" aria-label="Fireballs 12 of 12"></span>
+          <span id="ammoText">12/12</span>
+          <span id="scoreText">SCORE 0</span>
+          <span id="killsText">KILLS 0</span>
+          <span id="timeText">0:00</span>
+          <span id="shiftText">WALL SHIFT 10s</span>
+          <span id="bestText" hidden></span>
+        </div>
+      </header>
+
+      <div class="view-fill">
+        <div class="view" id="viewWrap">
+          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view. Drag to look around, tap to fire, use the joystick to move, ally and challenge spells on the nearest character."></canvas>
+          <div class="status-pill" id="statusPill" hidden></div>
+          <button type="button" class="look-btn look-left" id="lookLeft" aria-label="Look left">◀</button>
+          <button type="button" class="look-btn look-right" id="lookRight" aria-label="Look right">▶</button>
+
+          <div class="chat-panel" id="chatPanel" hidden>
+            <div class="chat-msgs" id="chatMsgs"></div>
+            <form class="chat-form" id="chatForm">
+              <input id="chatInput" aria-label="Chat message" placeholder="say something to the bots…" maxlength="200" autocomplete="off" />
+              <button type="submit" class="send-btn">Send</button>
+            </form>
+          </div>
+
+          <div class="overlay" id="helpOverlay" hidden>
+            <div class="overlay-card">
+              <h2>How to play</h2>
+              <ul>
+                <li><b>Look</b> by dragging the view (or ◀ ▶ / arrow keys). <b>Move</b> with the joystick — up is forward, sideways strafes — or WASD. <b>Fire</b> with the FIRE button, space, or a tap/click on the view; fireballs fly from your crosshair.</li>
+                <li><b>Walls</b> are living Mandelbrot fractals. Each lives <b>60 seconds</b>; one wall appears or dissolves every <b>10 seconds</b>. A wall blinks as its life runs out. The <b>minimap</b> (top right) shows walls, characters and your facing.</li>
+                <li>Sometimes the walls seal you in a <b>cube</b> — it heals you <b>+5% per second</b>. Standing inactive heals the same way.</li>
+                <li>You carry <b>12 fireballs</b>; one regenerates every <b>5 seconds</b> while you are not shooting.</li>
+                <li><b>Blue healers</b> heal you on contact. <b>Violet enemies</b> shoot violet plasma at all players.</li>
+                <li><b>Ally spell</b> (Q) makes the nearest character (amber brackets) your friend — your hands and screen edge glow <span style="color:#39ff7a">green</span>. <b>Challenge spell</b> (E) makes them your enemy — you burn <span style="color:#ff3b4e">red</span>. Allies fight for you; challenged healers turn hostile.</li>
+                <li><b>Chat</b> with the bot players — they answer, warn and gossip. System messages announce wall shifts, traps and alliances.</li>
+                <li>Score grows by surviving and dissolving foes. Death ends the run.</li>
+              </ul>
+              <p class="credits">Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.</p>
+              <div class="export-row">
+                <button type="button" class="export-btn" id="downloadHtml">⬇ Download game (.html)</button>
+                <button type="button" class="export-btn" id="downloadReadme">⬇ Download README.md</button>
+              </div>
+              <p class="credits">One self-contained file, no dependencies — open it from disk, host it on GitHub Pages, or share it as-is. The README is ready for a GitHub repository, credits included.</p>
+              <button type="button" class="big-btn" id="helpClose">Enter the labyrinth</button>
+            </div>
+          </div>
+
+          <div class="overlay" id="overOverlay" hidden>
+            <div class="overlay-card over-card">
+              <h2>SIGNAL DISSOLVED</h2>
+              <p class="summary" id="overSummary"></p>
+              <div class="best-runs" id="bestRuns" hidden></div>
+              <button type="button" class="big-btn" id="restartBtn">Re-enter the labyrinth</button>
+              <p class="credits">Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="controls">
+        <div class="controls-row">
+          <div class="joystick" id="joystick" role="application" aria-label="Movement joystick: up moves forward, sideways strafes">
+            <div class="joy-knob" id="joyKnob" aria-hidden="true"></div>
+          </div>
+          <div class="mid-controls">
+            <p class="spell-target" id="spellTarget" aria-live="polite">no one in spell range</p>
+            <div class="spell-row">
+              <button type="button" class="ally-btn" id="allyBtn" aria-label="Cast ally spell on nearest character">ALLY</button>
+              <button type="button" class="challenge-btn" id="challengeBtn" aria-label="Cast challenge spell on nearest character">CHALLENGE</button>
+            </div>
+            <p class="keys-hint">drag to look · WASD move · SPACE / click fire · Q ally · E challenge</p>
+          </div>
+          <button type="button" class="fire-btn" id="fireBtn" aria-label="Fire fireball">FIRE</button>
+        </div>
+      </footer>
+      <div class="credits-bar">Matrix Labyrinth 3D · Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse</div>
+    </div>
+
+    <script>
+"use strict";
+const COLS = 15;
+const ROWS = 19;
+const WALL_LIFE = 60;
+const SHIFT_EVERY = 10;
+const CUBE_TIME = 12;
+const MAX_AMMO = 12;
+const SPELL_RANGE = 4.6;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)] ?? arr[0];
+const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const TILE_CENTERS = [
+  [-0.743643887, 0.131825904, 0.012],
+  [-0.235125, 0.827215, 0.02],
+  [-0.7453, 0.1127, 0.008],
+  [-1.25066, 0.02012, 0.03],
+  [-0.16, 1.0405, 0.04],
+  [-0.1011, 0.9563, 0.015]
+];
+const TILE_PALETTES = [
+  [57, 255, 122],
+  [56, 182, 255],
+  [180, 92, 255],
+  [255, 176, 46],
+  [57, 255, 122],
+  [255, 59, 120]
+];
+function makeTile(index, phase) {
+  const size = 64;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  if (!ctx)
+    return c;
+  const center = TILE_CENTERS[index % TILE_CENTERS.length] ?? TILE_CENTERS[0];
+  const pal = TILE_PALETTES[index % TILE_PALETTES.length] ?? TILE_PALETTES[0];
+  const [cx0, cy0, baseScale] = center;
+  const scale = baseScale * (0.55 + 0.45 * Math.sin(phase * 0.7 + index * 1.7));
+  const cx = cx0 + Math.sin(phase * 0.23 + index) * baseScale * 0.35;
+  const cy = cy0 + Math.cos(phase * 0.19 + index * 2.1) * baseScale * 0.35;
+  const img = ctx.createImageData(size, size);
+  const maxIter = 64;
+  for (let py = 0;py < size; py++) {
+    for (let px = 0;px < size; px++) {
+      const x0 = cx + (px / size - 0.5) * scale * 2;
+      const y0 = cy + (py / size - 0.5) * scale * 2;
+      let x = 0;
+      let y = 0;
+      let iter = 0;
+      while (x * x + y * y <= 4 && iter < maxIter) {
+        const xt = x * x - y * y + x0;
+        y = 2 * x * y + y0;
+        x = xt;
+        iter++;
+      }
+      const o = (py * size + px) * 4;
+      if (iter >= maxIter) {
+        img.data[o] = 2;
+        img.data[o + 1] = 10;
+        img.data[o + 2] = 6;
+      } else {
+        const f = iter / maxIter;
+        const wave = 0.35 + 0.65 * Math.abs(Math.sin(f * 9 + phase * 0.8));
+        img.data[o] = Math.min(255, pal[0] * wave * (0.25 + f));
+        img.data[o + 1] = Math.min(255, pal[1] * wave * (0.25 + f));
+        img.data[o + 2] = Math.min(255, pal[2] * wave * (0.25 + f));
+      }
+      img.data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+let tiles = [];
+function ensureTiles() {
+  if (tiles.length === 0) {
+    tiles = TILE_CENTERS.map((_, i) => makeTile(i, i * 1.3));
+  }
+  return tiles;
+}
+const spriteCache = new Map;
+function makeSprite(kind, color) {
+  const key = `${kind}:${color}`;
+  const cached = spriteCache.get(key);
+  if (cached)
+    return cached;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 160;
+  const ctx = c.getContext("2d");
+  if (!ctx)
+    return c;
+  const cx = 64;
+  const aura = ctx.createRadialGradient(cx, 84, 6, cx, 84, 66);
+  aura.addColorStop(0, `${color}66`);
+  aura.addColorStop(0.6, `${color}2a`);
+  aura.addColorStop(1, `${color}00`);
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, 128, 160);
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 16;
+  const bodyGrad = ctx.createLinearGradient(0, 44, 0, 156);
+  bodyGrad.addColorStop(0, `${color}dd`);
+  bodyGrad.addColorStop(0.55, `${color}88`);
+  bodyGrad.addColorStop(1, `${color}22`);
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  if (kind === "healer") {
+    ctx.moveTo(cx - 17, 52);
+    ctx.quadraticCurveTo(cx, 42, cx + 17, 52);
+    ctx.quadraticCurveTo(cx + 30, 110, cx + 36, 154);
+    ctx.lineTo(cx - 36, 154);
+    ctx.quadraticCurveTo(cx - 30, 110, cx - 17, 52);
+  } else if (kind === "enemy") {
+    ctx.moveTo(cx, 40);
+    ctx.lineTo(cx + 26, 66);
+    ctx.lineTo(cx + 38, 62);
+    ctx.lineTo(cx + 28, 96);
+    ctx.lineTo(cx + 34, 150);
+    ctx.lineTo(cx + 12, 132);
+    ctx.lineTo(cx, 154);
+    ctx.lineTo(cx - 12, 132);
+    ctx.lineTo(cx - 34, 150);
+    ctx.lineTo(cx - 28, 96);
+    ctx.lineTo(cx - 38, 62);
+    ctx.lineTo(cx - 26, 66);
+    ctx.closePath();
+  } else {
+    ctx.ellipse(cx, 102, 30, 54, 0, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  for (let i = 0;i < 90; i++) {
+    const a = i * 137.5 % 360;
+    const r = i * 29 % 30 + 2;
+    const x = cx + Math.cos(a * Math.PI / 180) * r;
+    const y = 100 + Math.sin(a * Math.PI / 180) * r * 1.6;
+    ctx.fillStyle = i % 3 === 0 ? "#eafff0" : color;
+    ctx.beginPath();
+    ctx.arc(x, y, 1 + i * 7 % 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  const headGrad = ctx.createRadialGradient(cx - 5, 28, 3, cx, 36, 24);
+  headGrad.addColorStop(0, "#ffffff");
+  headGrad.addColorStop(0.35, color);
+  headGrad.addColorStop(1, `${color}55`);
+  ctx.fillStyle = headGrad;
+  ctx.beginPath();
+  ctx.arc(cx, 36, 19, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  if (kind === "enemy") {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx - 16, 26);
+    ctx.lineTo(cx - 30, 4);
+    ctx.lineTo(cx - 6, 18);
+    ctx.closePath();
+    ctx.moveTo(cx + 16, 26);
+    ctx.lineTo(cx + 30, 4);
+    ctx.lineTo(cx + 6, 18);
+    ctx.closePath();
+    ctx.fill();
+    const core = ctx.createRadialGradient(cx, 96, 2, cx, 96, 18);
+    core.addColorStop(0, "#ffffff");
+    core.addColorStop(0.4, color);
+    core.addColorStop(1, `${color}00`);
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(cx, 96, 18, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === "healer") {
+    ctx.fillStyle = "rgba(234,250,255,0.95)";
+    ctx.shadowColor = "#38b6ff";
+    ctx.shadowBlur = 10;
+    ctx.fillRect(cx - 4, 78, 8, 34);
+    ctx.fillRect(cx - 13, 89, 26, 8);
+  } else {
+    ctx.fillStyle = "rgba(3,21,10,0.85)";
+    ctx.beginPath();
+    ctx.ellipse(cx, 36, 13, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#eafff0";
+    ctx.beginPath();
+    ctx.arc(cx - 5, 36, 2.4, 0, Math.PI * 2);
+    ctx.arc(cx + 5, 36, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  spriteCache.set(key, c);
+  return c;
+}
+function wallAt(g, cx, cy) {
+  return g.walls.find((w) => w.cx === cx && w.cy === cy);
+}
+function circleHitsWall(g, x, y, r) {
+  for (const w of g.walls) {
+    const nx = clamp(x, w.cx, w.cx + 1);
+    const ny = clamp(y, w.cy, w.cy + 1);
+    if (dist(x, y, nx, ny) < r)
+      return true;
+  }
+  return false;
+}
+function hasLOS(g, ax, ay, bx, by) {
+  const d = dist(ax, ay, bx, by);
+  const steps = Math.max(1, Math.ceil(d / 0.12));
+  for (let i = 1;i < steps; i++) {
+    const f = i / steps;
+    const x = ax + (bx - ax) * f;
+    const y = ay + (by - ay) * f;
+    if (wallAt(g, Math.floor(x), Math.floor(y)))
+      return false;
+  }
+  return true;
+}
+function moveEnt(g, e, dx, dy, dt, speed, scale = 1) {
+  const len = Math.hypot(dx, dy);
+  if (len < 0.01)
+    return;
+  const vx = dx / len * speed * dt * clamp(scale, 0, 1);
+  const vy = dy / len * speed * dt * clamp(scale, 0, 1);
+  e.faceX = dx / len;
+  e.faceY = dy / len;
+  const r = 0.32;
+  const nx = clamp(e.x + vx, r, COLS - r);
+  if (!circleHitsWall(g, nx, e.y, r))
+    e.x = nx;
+  const ny = clamp(e.y + vy, r, ROWS - r);
+  if (!circleHitsWall(g, e.x, ny, r))
+    e.y = ny;
+}
+function freeCell(g, minPlayerDist = 0) {
+  for (let i = 0;i < 80; i++) {
+    const cx = Math.floor(rand(0, COLS));
+    const cy = Math.floor(rand(0, ROWS));
+    if (wallAt(g, cx, cy))
+      continue;
+    const x = cx + 0.5;
+    const y = cy + 0.5;
+    if (dist(x, y, g.player.x, g.player.y) < minPlayerDist)
+      continue;
+    if (g.ents.some((e) => e.alive && dist(x, y, e.x, e.y) < 1.1))
+      continue;
+    return { x, y };
+  }
+  return { x: COLS / 2, y: ROWS / 2 };
+}
+function burst(g, x, y, color, n = 10, speed = 2.2) {
+  for (let i = 0;i < n; i++) {
+    const a = rand(0, Math.PI * 2);
+    const s = rand(0.4, speed);
+    g.particles.push({
+      x,
+      y,
+      z: rand(0.25, 0.8),
+      vx: Math.cos(a) * s,
+      vy: Math.sin(a) * s,
+      vz: rand(-0.1, 0.55),
+      life: rand(0.3, 0.8),
+      maxLife: 0.8,
+      color,
+      size: rand(0.04, 0.11)
+    });
+  }
+}
+let nextId = 1;
+function makeEnt(kind, name, x, y, hp, relation) {
+  return {
+    id: nextId++,
+    kind,
+    name,
+    x,
+    y,
+    hp,
+    maxHp: hp,
+    relation,
+    alive: true,
+    respawnAt: 0,
+    shootAt: rand(0.5, 2),
+    wanderAt: 0,
+    tx: x,
+    ty: y,
+    faceX: 0,
+    faceY: 1,
+    flashAt: -9
+  };
+}
+function resetGame() {
+  nextId = 1;
+  const player = makeEnt("player", "You", COLS / 2, ROWS / 2, 100, "friend");
+  player.faceX = 0;
+  player.faceY = -1;
+  const g = {
+    t: 0,
+    player,
+    ents: [],
+    walls: [],
+    projs: [],
+    particles: [],
+    ammo: MAX_AMMO,
+    lastShot: -99,
+    regenAt: 1 / 0,
+    fireCooldownUntil: 0,
+    spellCooldownUntil: 0,
+    lastActive: 0,
+    score: 0,
+    kills: 0,
+    nextShiftAt: SHIFT_EVERY,
+    nextCubeAt: 24,
+    trappedUntil: 0,
+    stance: "friend",
+    over: false,
+    chatAt: 6,
+    tileAt: 2.5,
+    tileCursor: 0,
+    yaw: -Math.PI / 2,
+    pitch: 0,
+    hitAt: -9,
+    moving: false
+  };
+  g.ents = [
+    makeEnt("bot", "Aemona", 2.5, 3.5, 100, "neutral"),
+    makeEnt("bot", "Triglav", COLS - 2.5, 4.5, 100, "neutral"),
+    makeEnt("bot", "Veles", COLS / 2, ROWS - 3.5, 100, "neutral"),
+    makeEnt("healer", "Sava", 3.5, ROWS - 4.5, 80, "friend"),
+    makeEnt("healer", "Drava", COLS - 3.5, ROWS / 2, 80, "friend"),
+    makeEnt("enemy", "Void-1", 2.5, ROWS / 2, 60, "foe"),
+    makeEnt("enemy", "Void-2", COLS - 2.5, 2.5, 60, "foe"),
+    makeEnt("enemy", "Void-3", COLS / 2, 4.5, 60, "foe")
+  ];
+  for (let i = 0;i < 26; i++) {
+    const pos = freeCell(g, 2.2);
+    const cx = Math.floor(pos.x);
+    const cy = Math.floor(pos.y);
+    if (wallAt(g, cx, cy))
+      continue;
+    if (cx === Math.floor(COLS / 2) && cy >= 4 && cy <= 9)
+      continue;
+    const age = rand(0, WALL_LIFE - 8);
+    g.walls.push({
+      cx,
+      cy,
+      born: -age,
+      expires: WALL_LIFE - age,
+      tile: Math.floor(rand(0, TILE_CENTERS.length)),
+      cube: false
+    });
+  }
+  return g;
+}
+function addWall(g, emit, announce = true) {
+  const pos = freeCell(g, 1.6);
+  const cx = Math.floor(pos.x);
+  const cy = Math.floor(pos.y);
+  if (wallAt(g, cx, cy))
+    return false;
+  g.walls.push({
+    cx,
+    cy,
+    born: g.t,
+    expires: g.t + WALL_LIFE,
+    tile: Math.floor(rand(0, TILE_CENTERS.length)),
+    cube: false
+  });
+  burst(g, cx + 0.5, cy + 0.5, "#39ff7a", 8, 1.4);
+  if (announce)
+    emit("matrix", "A fractal wall rises somewhere in the labyrinth.", "system");
+  return true;
+}
+function shiftWalls(g, emit) {
+  const normal = g.walls.filter((w) => !w.cube);
+  if (normal.length < 16 || normal.length < 34 && Math.random() < 0.55) {
+    addWall(g, emit);
+  } else if (normal.length > 0) {
+    const w = pick(normal);
+    g.walls = g.walls.filter((x) => x !== w);
+    burst(g, w.cx + 0.5, w.cy + 0.5, "#7fae8f", 10, 1.6);
+    emit("matrix", "A wall dissolves back into the code.", "system");
+  }
+}
+function trapInCube(g, emit) {
+  const pcx = clamp(Math.floor(g.player.x), 1, COLS - 2);
+  const pcy = clamp(Math.floor(g.player.y), 1, ROWS - 2);
+  g.player.x = clamp(g.player.x, pcx + 0.35, pcx + 0.65);
+  g.player.y = clamp(g.player.y, pcy + 0.35, pcy + 0.65);
+  for (let dy = -1;dy <= 1; dy++) {
+    for (let dx = -1;dx <= 1; dx++) {
+      if (dx === 0 && dy === 0)
+        continue;
+      const cx = pcx + dx;
+      const cy = pcy + dy;
+      g.walls = g.walls.filter((w) => !(w.cx === cx && w.cy === cy));
+      g.walls.push({
+        cx,
+        cy,
+        born: g.t,
+        expires: g.t + CUBE_TIME,
+        tile: Math.floor(rand(0, TILE_CENTERS.length)),
+        cube: true
+      });
+    }
+  }
+  g.trappedUntil = g.t + CUBE_TIME;
+  burst(g, g.player.x, g.player.y, "#38b6ff", 22, 2.6);
+  emit("matrix", "The walls seal you into a cube. It regenerates you: +5% health per second.", "system");
+  const bot = pick(g.ents.filter((e) => e.kind === "bot"));
+  emit(bot.name, pick([
+    "the cube got you! enjoy the healing, monk",
+    "trapped = free regen. the matrix provides",
+    "stay in the cube, heal up, i'll cover"
+  ]), "bot");
+}
+function nearestTargetable(g) {
+  let best = null;
+  let bestD = SPELL_RANGE;
+  for (const e of g.ents) {
+    if (!e.alive)
+      continue;
+    const d = dist(e.x, e.y, g.player.x, g.player.y);
+    if (d < bestD) {
+      bestD = d;
+      best = e;
+    }
+  }
+  return best;
+}
+function castSpell(g, spell, emit) {
+  if (g.over || g.t < g.spellCooldownUntil)
+    return;
+  g.spellCooldownUntil = g.t + 1;
+  g.lastActive = g.t;
+  const target = nearestTargetable(g);
+  if (!target) {
+    emit("matrix", `No one within range for the ${spell} spell. Get closer.`, "system");
+    return;
+  }
+  if (spell === "ally") {
+    target.relation = "friend";
+    g.stance = "friend";
+    burst(g, target.x, target.y, "#39ff7a", 18, 2);
+    emit("matrix", `Ally spell: ${target.name} is now your friend. You glow green.`, "system");
+    emit(target.name, target.kind === "enemy" ? "…plasma redirected. we hunt the others now." : pick(["allied. i've got your back", "friendship accepted, green one", "together then. lead on"]), "bot");
+  } else {
+    target.relation = "foe";
+    g.stance = "foe";
+    burst(g, target.x, target.y, "#ff3b4e", 18, 2);
+    emit("matrix", `Challenge spell: ${target.name} is now your enemy. You burn red.`, "system");
+    emit(target.name, target.kind === "healer" ? "you challenge a healer? then no more mercy" : pick(["so be it. come and try", "challenge accepted!", "red suits you. briefly."]), "bot");
+  }
+}
+function shoot(g, from, tx, ty, kind, mode, dmg, speed = 5.8) {
+  const dx = tx - from.x;
+  const dy = ty - from.y;
+  const len = Math.hypot(dx, dy) || 1;
+  g.projs.push({
+    x: from.x + dx / len * 0.45,
+    y: from.y + dy / len * 0.45,
+    vx: dx / len * speed,
+    vy: dy / len * speed,
+    kind,
+    mode,
+    fromId: from.id,
+    fromPlayer: from.kind === "player",
+    dmg,
+    life: 2.6
+  });
+  from.faceX = dx / len;
+  from.faceY = dy / len;
+}
+function playerShoot(g) {
+  if (g.over || g.t < g.fireCooldownUntil)
+    return;
+  if (g.ammo <= 0)
+    return;
+  g.fireCooldownUntil = g.t + 0.38;
+  g.ammo -= 1;
+  g.lastShot = g.t;
+  g.lastActive = g.t;
+  g.regenAt = g.t + 5;
+  let dirX = Math.cos(g.yaw);
+  let dirY = Math.sin(g.yaw);
+  let bestAngle = 0.13;
+  for (const e of g.ents) {
+    if (!e.alive || e.relation === "friend")
+      continue;
+    const d = dist(e.x, e.y, g.player.x, g.player.y);
+    if (d > 9.5 || d < 0.01)
+      continue;
+    const ang = Math.abs(Math.atan2(dirX * (e.y - g.player.y) - dirY * (e.x - g.player.x), dirX * (e.x - g.player.x) + dirY * (e.y - g.player.y)));
+    if (ang < bestAngle && hasLOS(g, g.player.x, g.player.y, e.x, e.y)) {
+      bestAngle = ang;
+      dirX = (e.x - g.player.x) / d;
+      dirY = (e.y - g.player.y) / d;
+    }
+  }
+  shoot(g, g.player, g.player.x + dirX, g.player.y + dirY, "fire", "foes", 20, 6.5);
+}
+const BOT_AMBIENT = [
+  "these walls breathe. anyone else see the fractal shift?",
+  "healer near the south wall if you need it",
+  "violet plasma hurts. noted. again.",
+  "i swear that wall wasn't there a minute ago",
+  "resting heals you, did you know? stillness is a spell",
+  "12 fireballs and patience. that's the whole game",
+  "the cube healed me last run. weird mercy",
+  "ally me and i'll watch your back, challenge me and… try",
+  "mandelbrot walls, green ghosts, violet rain. home",
+  "next wall shift soon, keep moving"
+];
+function damage(g, target, dmg, fromPlayer, emit) {
+  if (!target.alive)
+    return;
+  target.hp -= dmg;
+  target.flashAt = g.t;
+  if (fromPlayer)
+    g.hitAt = g.t;
+  burst(g, target.x, target.y, target.kind === "enemy" ? "#b45cff" : "#ffb02e", 6, 1.8);
+  if (target.hp > 0)
+    return;
+  target.alive = false;
+  target.hp = 0;
+  burst(g, target.x, target.y, "#ffffff", 26, 3);
+  if (target.kind === "player") {
+    g.over = true;
+    emit("matrix", "Your signal dissolves into the labyrinth.", "system");
+    return;
+  }
+  target.respawnAt = g.t + (target.kind === "enemy" ? 6 : 5);
+  if (fromPlayer) {
+    g.kills += 1;
+    const pts = target.kind === "enemy" ? 100 : target.kind === "bot" ? 150 : 50;
+    g.score += pts;
+    emit("matrix", `You dissolved ${target.name} (+${pts}). It will respawn.`, "system");
+    if (target.kind === "bot") {
+      emit(target.name, pick(["ok. ok. respawning. we go again", "nice shot, red one", "the walls saw that"]), "bot");
+    }
+  } else {
+    emit("matrix", `${target.name} dissolved and will respawn.`, "system");
+  }
+}
+function update(g, dt, input, emit) {
+  if (g.over) {
+    g.moving = false;
+    g.particles = g.particles.filter((p) => (p.life -= dt) > 0);
+    return;
+  }
+  g.t += dt;
+  if (g.t >= g.tileAt) {
+    g.tileAt = g.t + 2.5;
+    const list = ensureTiles();
+    const idx = g.tileCursor % list.length;
+    list[idx] = makeTile(idx, g.t * 0.35);
+    g.tileCursor += 1;
+  }
+  const before = g.walls.length;
+  g.walls = g.walls.filter((w) => w.expires > g.t);
+  if (g.walls.length < before && g.t >= g.trappedUntil && g.trappedUntil > 0) {
+    if (!g.walls.some((w) => w.cube))
+      g.trappedUntil = 0;
+  }
+  if (g.t >= g.nextShiftAt) {
+    g.nextShiftAt = g.t + SHIFT_EVERY;
+    shiftWalls(g, emit);
+  }
+  if (g.t >= g.nextCubeAt && g.t >= g.trappedUntil) {
+    g.nextCubeAt = g.t + rand(55, 85);
+    trapInCube(g, emit);
+  }
+  const fwd = clamp(input.forward, -1, 1);
+  const str = clamp(input.strafe, -1, 1);
+  const dirX = Math.cos(g.yaw);
+  const dirY = Math.sin(g.yaw);
+  const rightX = -dirY;
+  const rightY = dirX;
+  const mx = dirX * fwd + rightX * str;
+  const my = dirY * fwd + rightY * str;
+  const mag = Math.hypot(mx, my);
+  g.moving = mag > 0.15;
+  if (g.moving) {
+    moveEnt(g, g.player, mx, my, dt, 2.6, mag);
+    g.lastActive = g.t;
+  }
+  g.player.faceX = dirX;
+  g.player.faceY = dirY;
+  if (input.firing)
+    playerShoot(g);
+  if (g.ammo < MAX_AMMO && g.t >= g.regenAt) {
+    g.ammo += 1;
+    g.regenAt = g.ammo < MAX_AMMO ? g.t + 5 : 1 / 0;
+  }
+  const trapped = g.t < g.trappedUntil;
+  const inactive = g.t - g.lastActive > 3;
+  if ((trapped || inactive) && g.player.hp < g.player.maxHp) {
+    g.player.hp = Math.min(g.player.maxHp, g.player.hp + 5 * dt);
+    if (Math.random() < dt * 6) {
+      g.particles.push({
+        x: g.player.x + rand(-0.3, 0.3),
+        y: g.player.y + rand(-0.2, 0.3),
+        z: 0.15,
+        vx: 0,
+        vy: 0,
+        vz: 0.85,
+        life: 0.7,
+        maxLife: 0.7,
+        color: trapped ? "#38b6ff" : "#39ff7a",
+        size: 0.07
+      });
+    }
+  }
+  g.score += dt * 2;
+  for (const e of g.ents) {
+    if (!e.alive) {
+      if (g.t >= e.respawnAt) {
+        const pos = freeCell(g, 4);
+        e.x = pos.x;
+        e.y = pos.y;
+        e.hp = e.maxHp;
+        e.alive = true;
+        e.relation = e.kind === "enemy" ? "foe" : e.kind === "healer" ? "friend" : "neutral";
+        burst(g, e.x, e.y, "#d8ffe2", 12, 1.8);
+      }
+      continue;
+    }
+    if (e.kind === "healer" && e.relation !== "foe") {
+      const hurt = g.player.hp < 75;
+      if (g.t >= e.wanderAt) {
+        e.wanderAt = g.t + rand(2.5, 5);
+        const pos = freeCell(g);
+        e.tx = pos.x;
+        e.ty = pos.y;
+      }
+      const gx = hurt ? g.player.x : e.tx;
+      const gy = hurt ? g.player.y : e.ty;
+      if (dist(e.x, e.y, gx, gy) > 0.75)
+        moveEnt(g, e, gx - e.x, gy - e.y, dt, 1.4);
+      if (dist(e.x, e.y, g.player.x, g.player.y) < 0.85 && g.player.hp < g.player.maxHp) {
+        g.player.hp = Math.min(g.player.maxHp, g.player.hp + 18 * dt);
+        if (Math.random() < dt * 10)
+          burst(g, g.player.x, g.player.y, "#38b6ff", 2, 0.8);
+      }
+      for (const b of g.ents) {
+        if (b.kind === "bot" && b.alive && dist(e.x, e.y, b.x, b.y) < 0.85) {
+          b.hp = Math.min(b.maxHp, b.hp + 18 * dt);
+        }
+      }
+      continue;
+    }
+    let target = null;
+    if (e.kind === "enemy" && e.relation !== "friend") {
+      let bestD = 1 / 0;
+      for (const cand of [g.player, ...g.ents.filter((x) => x.kind === "bot" && x.alive)]) {
+        const d = dist(e.x, e.y, cand.x, cand.y);
+        if (d < bestD) {
+          bestD = d;
+          target = cand;
+        }
+      }
+    } else if (e.relation === "foe") {
+      target = g.player;
+    } else {
+      let bestD = 1 / 0;
+      for (const cand of g.ents) {
+        if (!cand.alive || cand.id === e.id || cand.relation !== "foe")
+          continue;
+        const d = dist(e.x, e.y, cand.x, cand.y);
+        if (d < bestD) {
+          bestD = d;
+          target = cand;
+        }
+      }
+    }
+    if (g.t >= e.wanderAt) {
+      e.wanderAt = g.t + rand(2, 4.5);
+      const pos = freeCell(g);
+      e.tx = pos.x;
+      e.ty = pos.y;
+    }
+    if (target) {
+      const d = dist(e.x, e.y, target.x, target.y);
+      if (d > 3.4)
+        moveEnt(g, e, target.x - e.x, target.y - e.y, dt, e.kind === "enemy" ? 1.5 : 1.7);
+      else if (d < 1.8)
+        moveEnt(g, e, e.x - target.x, e.y - target.y, dt, 1.2);
+      else
+        moveEnt(g, e, e.tx - e.x, e.ty - e.y, dt, 0.85);
+      e.faceX = (target.x - e.x) / (d || 1);
+      e.faceY = (target.y - e.y) / (d || 1);
+      if (g.t >= e.shootAt && d < 8 && hasLOS(g, e.x, e.y, target.x, target.y)) {
+        if (e.kind === "enemy") {
+          e.shootAt = g.t + rand(2.4, 3.6);
+          const mode = e.relation === "friend" ? "foes" : "players";
+          shoot(g, e, target.x + rand(-0.3, 0.3), target.y + rand(-0.3, 0.3), "plasma", mode, 8, 4.8);
+        } else if (e.kind === "healer") {
+          e.shootAt = g.t + rand(2.4, 3.6);
+          shoot(g, e, target.x, target.y, "plasma", "playerSide", 7, 4.6);
+        } else {
+          e.shootAt = g.t + rand(1.5, 2.4);
+          const mode = e.relation === "foe" ? "playerSide" : "foes";
+          shoot(g, e, target.x + rand(-0.35, 0.35), target.y + rand(-0.35, 0.35), "fire", mode, 11, 5.8);
+        }
+      }
+    } else if (dist(e.x, e.y, e.tx, e.ty) > 0.4) {
+      moveEnt(g, e, e.tx - e.x, e.ty - e.y, dt, 1.1);
+    }
+    if (e.kind === "bot")
+      e.hp = Math.min(e.maxHp, e.hp + 1.2 * dt);
+  }
+  const survivors = [];
+  for (const p of g.projs) {
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.life <= 0 || p.x < 0 || p.y < 0 || p.x > COLS || p.y > ROWS)
+      continue;
+    if (circleHitsWall(g, p.x, p.y, 0.1)) {
+      burst(g, p.x, p.y, p.kind === "fire" ? "#ffb02e" : "#b45cff", 5, 1.2);
+      continue;
+    }
+    let hit = false;
+    const candidates = [];
+    if (p.mode === "foes") {
+      candidates.push(...g.ents.filter((e) => e.alive && e.id !== p.fromId && (e.relation === "foe" || p.fromPlayer && e.relation === "neutral")));
+    } else if (p.mode === "players") {
+      candidates.push(g.player, ...g.ents.filter((e) => e.alive && e.kind === "bot"));
+    } else {
+      candidates.push(g.player, ...g.ents.filter((e) => e.alive && e.relation === "friend"));
+    }
+    for (const c of candidates) {
+      if (dist(p.x, p.y, c.x, c.y) < 0.42) {
+        if (p.fromPlayer && c.relation === "neutral") {
+          c.relation = "foe";
+          emit(c.name, "hey! fine — challenge accepted, red one", "bot");
+        }
+        damage(g, c, p.dmg, p.fromPlayer, emit);
+        hit = true;
+        break;
+      }
+    }
+    if (!hit)
+      survivors.push(p);
+  }
+  g.projs = survivors;
+  for (const p of g.particles) {
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.z = Math.max(0.04, p.z + p.vz * dt);
+    p.vz -= 0.5 * dt;
+    p.vx *= 0.92;
+    p.vy *= 0.92;
+  }
+  g.particles = g.particles.filter((p) => p.life > 0);
+  if (g.t >= g.chatAt) {
+    g.chatAt = g.t + rand(15, 26);
+    const bots = g.ents.filter((e) => e.kind === "bot" && e.alive);
+    if (bots.length > 0)
+      emit(pick(bots).name, pick(BOT_AMBIENT), "bot");
+  }
+}
+function entColor(g, e) {
+  if (e.kind === "player")
+    return g.stance === "friend" ? "#39ff7a" : "#ff3b4e";
+  if (e.kind === "healer")
+    return e.relation === "foe" ? "#ff3b4e" : "#38b6ff";
+  if (e.kind === "enemy")
+    return e.relation === "friend" ? "#39ff7a" : "#b45cff";
+  return e.relation === "friend" ? "#39ff7a" : e.relation === "foe" ? "#ff3b4e" : "#9fe8b4";
+}
+const WALL_HEIGHT = 1.7;
+const EYE = WALL_HEIGHT / 2;
+function draw(ctx, g, w, h) {
+  const list = ensureTiles();
+  const px = g.player.x;
+  const py = g.player.y;
+  const dirX = Math.cos(g.yaw);
+  const dirY = Math.sin(g.yaw);
+  const focal = Math.max(w, h) * 0.62;
+  const tanHalf = w / 2 / focal;
+  const planeX = -dirY * tanHalf;
+  const planeY = dirX * tanHalf;
+  const horizon = h / 2 + g.pitch * h * 0.55;
+  const stanceColor = g.stance === "friend" ? "#39ff7a" : "#ff3b4e";
+  const ceil = ctx.createLinearGradient(0, 0, 0, Math.max(1, horizon));
+  ceil.addColorStop(0, "#010503");
+  ceil.addColorStop(1, "#0a2417");
+  ctx.fillStyle = ceil;
+  ctx.fillRect(0, 0, w, Math.max(0, horizon));
+  const floor = ctx.createLinearGradient(0, horizon, 0, h);
+  floor.addColorStop(0, "#0d2f1c");
+  floor.addColorStop(0.25, "#071a10");
+  floor.addColorStop(1, "#020604");
+  ctx.fillStyle = floor;
+  ctx.fillRect(0, Math.max(0, horizon), w, h - Math.max(0, horizon));
+  ctx.font = "14px ui-monospace, monospace";
+  const glyphs = "01ⰃⰎⰀⰑⰋⰜ";
+  for (let x = 10;x < w; x += 30) {
+    const col = Math.floor(x / 30);
+    for (let i = 0;i < 2; i++) {
+      const speed = 26 + (col * 7 + i * 13) % 5 * 9;
+      const yy = (g.t * speed + col * 53 + i * 131) % (Math.max(60, horizon) + 30) - 15;
+      ctx.fillStyle = `rgba(57,255,122,${0.1 + 0.05 * Math.sin(g.t + col + i)})`;
+      ctx.fillText(glyphs[(col * 3 + i + Math.floor(g.t)) % glyphs.length] ?? "0", x, yy);
+    }
+  }
+  ctx.strokeStyle = "rgba(57,255,122,0.13)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const d of [0.7, 1, 1.4, 2, 2.8, 4, 5.6, 8, 11, 15]) {
+    const y = horizon + EYE * focal / d;
+    if (y > horizon && y < h) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+    }
+  }
+  for (let i = -6;i <= 6; i++) {
+    ctx.moveTo(w / 2 + i * (w / 14), horizon);
+    ctx.lineTo(w / 2 + i * (w / 3.2), h);
+  }
+  ctx.stroke();
+  const wallMap = new Map;
+  for (const wall of g.walls)
+    wallMap.set(wall.cx + wall.cy * COLS, wall);
+  const colStep = w > 700 ? 3 : 2;
+  const cols = Math.ceil(w / colStep);
+  const zbuffer = new Float32Array(cols).fill(1 / 0);
+  for (let ci = 0;ci < cols; ci++) {
+    const sx = ci * colStep;
+    const cameraX = 2 * (sx + colStep / 2) / w - 1;
+    const rayX = dirX + planeX * cameraX;
+    const rayY = dirY + planeY * cameraX;
+    let mapX = Math.floor(px);
+    let mapY = Math.floor(py);
+    const deltaX = rayX === 0 ? 1 / 0 : Math.abs(1 / rayX);
+    const deltaY = rayY === 0 ? 1 / 0 : Math.abs(1 / rayY);
+    const stepX = rayX < 0 ? -1 : 1;
+    const stepY = rayY < 0 ? -1 : 1;
+    let sideX = rayX < 0 ? (px - mapX) * deltaX : (mapX + 1 - px) * deltaX;
+    let sideY = rayY < 0 ? (py - mapY) * deltaY : (mapY + 1 - py) * deltaY;
+    let side = 0;
+    let hitWall = null;
+    let perimeter = false;
+    for (let guard = 0;guard < 64; guard++) {
+      if (sideX < sideY) {
+        sideX += deltaX;
+        mapX += stepX;
+        side = 0;
+      } else {
+        sideY += deltaY;
+        mapY += stepY;
+        side = 1;
+      }
+      if (mapX < 0 || mapY < 0 || mapX >= COLS || mapY >= ROWS) {
+        perimeter = true;
+        break;
+      }
+      const found = wallMap.get(mapX + mapY * COLS);
+      if (found) {
+        hitWall = found;
+        break;
+      }
+    }
+    const perp = side === 0 ? sideX - deltaX : sideY - deltaY;
+    const distC = Math.max(0.05, perp);
+    zbuffer[ci] = distC;
+    let wallX = side === 0 ? py + perp * rayY : px + perp * rayX;
+    wallX -= Math.floor(wallX);
+    if (side === 0 && rayX > 0 || side === 1 && rayY < 0)
+      wallX = 1 - wallX;
+    const wallH = WALL_HEIGHT * focal / distC;
+    const top = horizon - wallH / 2;
+    const tileIdx = perimeter ? 0 : hitWall?.tile ?? 0;
+    const tile = list[tileIdx % list.length];
+    const texX = clamp(Math.floor(wallX * 64), 0, 63);
+    let alpha = 1;
+    if (hitWall) {
+      const age = g.t - hitWall.born;
+      const remain = hitWall.expires - g.t;
+      alpha = clamp(age / 0.8, 0, 1);
+      if (remain < 5)
+        alpha *= 0.45 + 0.55 * Math.abs(Math.sin(g.t * 4));
+    }
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (tile) {
+      ctx.drawImage(tile, texX, 0, 1, 64, sx, top, colStep + 1, wallH);
+    }
+    const fog = clamp(distC / 16, 0, 0.72);
+    if (side === 1) {
+      ctx.fillStyle = "rgba(0,0,0,0.30)";
+      ctx.fillRect(sx, top, colStep + 1, wallH);
+    }
+    if (perimeter) {
+      ctx.fillStyle = "rgba(2,20,10,0.45)";
+      ctx.fillRect(sx, top, colStep + 1, wallH);
+    }
+    if (hitWall?.cube) {
+      ctx.fillStyle = "rgba(56,182,255,0.28)";
+      ctx.fillRect(sx, top, colStep + 1, wallH);
+    }
+    if (fog > 0.02) {
+      ctx.fillStyle = `rgba(3,8,5,${fog})`;
+      ctx.fillRect(sx, top, colStep + 1, wallH);
+    }
+    if (wallX < 0.025) {
+      ctx.fillStyle = hitWall?.cube ? "rgba(120,220,255,0.8)" : "rgba(120,255,170,0.55)";
+      ctx.fillRect(sx, top, 1.4, wallH);
+    }
+    ctx.fillStyle = hitWall?.cube ? "rgba(120,220,255,0.65)" : "rgba(120,255,170,0.4)";
+    ctx.fillRect(sx, top, colStep + 1, Math.max(1.2, wallH * 0.012));
+    ctx.restore();
+  }
+  const project = (x, y) => {
+    const dx = x - px;
+    const dy = y - py;
+    const forward = dx * dirX + dy * dirY;
+    const right = dx * -dirY + dy * dirX;
+    if (forward < 0.12)
+      return null;
+    return {
+      forward,
+      sx: w / 2 + right / forward * focal
+    };
+  };
+  const depthAt = (sx) => {
+    const ci = clamp(Math.floor(sx / colStep), 0, cols - 1);
+    return zbuffer[ci] ?? 1 / 0;
+  };
+  const target = nearestTargetable(g);
+  const sorted = g.ents.filter((e) => e.alive).map((e) => ({ e, d: dist(e.x, e.y, px, py) })).sort((a, b) => b.d - a.d);
+  for (const { e } of sorted) {
+    const p = project(e.x, e.y);
+    if (!p)
+      continue;
+    const spriteH = 0.98 * focal / p.forward;
+    const spriteW = spriteH * 0.8;
+    const bottom = horizon + EYE * focal / p.forward;
+    const top = bottom - spriteH;
+    const left = p.sx - spriteW / 2;
+    if (left > w || left + spriteW < 0)
+      continue;
+    const bob = Math.sin(g.t * 2.6 + e.id * 1.9) * spriteH * 0.02;
+    const img = makeSprite(e.kind, entColor(g, e));
+    for (let sx = Math.max(0, Math.floor(left));sx < Math.min(w, left + spriteW); sx += colStep) {
+      if (depthAt(sx + colStep / 2) <= p.forward - 0.05)
+        continue;
+      const srcX = (sx - left) / spriteW * img.width;
+      const srcW = colStep / spriteW * img.width;
+      ctx.drawImage(img, srcX, 0, Math.max(1, srcW), img.height, sx, top + bob, colStep + 1, spriteH);
+    }
+    const centerVisible = depthAt(p.sx) > p.forward - 0.05;
+    if (!centerVisible)
+      continue;
+    if (g.t - e.flashAt < 0.12) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      const flash = ctx.createRadialGradient(p.sx, top + spriteH / 2, 2, p.sx, top + spriteH / 2, spriteW / 2);
+      flash.addColorStop(0, "#ffffff");
+      flash.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = flash;
+      ctx.fillRect(left, top, spriteW, spriteH);
+      ctx.restore();
+    }
+    if (target && target.id === e.id && !g.over) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,176,46,0.95)";
+      ctx.lineWidth = 2;
+      const pad = spriteW * 0.08;
+      const arm = Math.min(16, spriteW * 0.22);
+      const x0 = left - pad;
+      const x1 = left + spriteW + pad;
+      const y0 = top - pad;
+      const y1 = bottom + pad * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 + arm);
+      ctx.lineTo(x0, y0);
+      ctx.lineTo(x0 + arm, y0);
+      ctx.moveTo(x1 - arm, y0);
+      ctx.lineTo(x1, y0);
+      ctx.lineTo(x1, y0 + arm);
+      ctx.moveTo(x1, y1 - arm);
+      ctx.lineTo(x1, y1);
+      ctx.lineTo(x1 - arm, y1);
+      ctx.moveTo(x0 + arm, y1);
+      ctx.lineTo(x0, y1);
+      ctx.lineTo(x0, y1 - arm);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (p.forward < 10) {
+      const fontSize = clamp(spriteH * 0.11, 9, 15);
+      ctx.font = `${fontSize}px ui-monospace, monospace`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(216,255,226,0.95)";
+      ctx.shadowColor = "rgba(0,0,0,0.9)";
+      ctx.shadowBlur = 4;
+      ctx.fillText(e.name, p.sx, top - fontSize * 0.9);
+      ctx.shadowBlur = 0;
+      const bw = clamp(spriteW * 0.8, 26, 90);
+      ctx.fillStyle = "rgba(255,255,255,0.2)";
+      ctx.fillRect(p.sx - bw / 2, top - fontSize * 0.7, bw, 3.5);
+      ctx.fillStyle = entColor(g, e);
+      ctx.fillRect(p.sx - bw / 2, top - fontSize * 0.7, bw * clamp(e.hp / e.maxHp, 0, 1), 3.5);
+      ctx.textAlign = "left";
+    }
+  }
+  for (const proj of g.projs) {
+    const p = project(proj.x, proj.y);
+    if (!p || depthAt(p.sx) <= p.forward - 0.08)
+      continue;
+    const r = clamp(0.09 * focal / p.forward, 2, 42);
+    const cy = horizon + (EYE - 0.62) * focal / p.forward;
+    const color = proj.kind === "fire" ? "#ffb02e" : "#b45cff";
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 18;
+    const orb = ctx.createRadialGradient(p.sx, cy, 0, p.sx, cy, r * 1.9);
+    orb.addColorStop(0, "#fff7e0");
+    orb.addColorStop(0.35, color);
+    orb.addColorStop(1, `${color}00`);
+    ctx.fillStyle = orb;
+    ctx.beginPath();
+    ctx.arc(p.sx, cy, r * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  for (const part of g.particles) {
+    const p = project(part.x, part.y);
+    if (!p || depthAt(p.sx) <= p.forward - 0.05)
+      continue;
+    const cy = horizon + (EYE - part.z) * focal / p.forward;
+    const r = clamp(part.size * focal / p.forward, 1.2, 16);
+    ctx.globalAlpha = clamp(part.life / part.maxLife, 0, 1);
+    ctx.fillStyle = part.color;
+    ctx.beginPath();
+    ctx.arc(p.sx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const edge = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.42, w / 2, h / 2, Math.max(w, h) * 0.72);
+  edge.addColorStop(0, "rgba(0,0,0,0)");
+  edge.addColorStop(1, g.stance === "friend" ? "rgba(57,255,122,0.16)" : "rgba(255,59,78,0.20)");
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, 0, w, h);
+  if (g.t - g.player.flashAt < 0.25) {
+    ctx.fillStyle = "rgba(255,59,78,0.16)";
+    ctx.fillRect(0, 0, w, h);
+  }
+  if (g.t < g.trappedUntil) {
+    ctx.strokeStyle = "rgba(56,182,255,0.8)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+  }
+  const mapW = clamp(w * 0.26, 72, 118);
+  const mapH = mapW * ROWS / COLS;
+  const mapX = w - mapW - 8;
+  const mapY = 8;
+  const cell = mapW / COLS;
+  ctx.save();
+  ctx.fillStyle = "rgba(2,12,7,0.78)";
+  ctx.fillRect(mapX, mapY, mapW, mapH);
+  for (const wall of g.walls) {
+    const total = wall.cube ? CUBE_TIME : WALL_LIFE;
+    const remain = clamp((wall.expires - g.t) / total, 0, 1);
+    ctx.fillStyle = wall.cube ? `rgba(56,182,255,${0.45 + 0.55 * remain})` : `rgba(57,255,122,${0.3 + 0.7 * remain})`;
+    ctx.fillRect(mapX + wall.cx * cell + 0.5, mapY + wall.cy * cell + 0.5, cell - 1, cell - 1);
+  }
+  for (const e of g.ents) {
+    if (!e.alive)
+      continue;
+    ctx.fillStyle = entColor(g, e);
+    ctx.beginPath();
+    ctx.arc(mapX + e.x * cell, mapY + e.y * cell, Math.max(2, cell * 0.32), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const pax = mapX + px * cell;
+  const pay = mapY + py * cell;
+  const as = Math.max(5, cell * 0.85);
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = stanceColor;
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.moveTo(pax + dirX * as, pay + dirY * as);
+  ctx.lineTo(pax - dirY * as * 0.55 - dirX * as * 0.5, pay + dirX * as * 0.55 - dirY * as * 0.5);
+  ctx.lineTo(pax + dirY * as * 0.55 - dirX * as * 0.5, pay - dirX * as * 0.55 - dirY * as * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(57,255,122,0.55)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(mapX, mapY, mapW, mapH);
+  ctx.restore();
+  const cxp = w / 2;
+  const cyp = h / 2;
+  ctx.save();
+  ctx.strokeStyle = "rgba(234,255,240,0.92)";
+  ctx.lineWidth = 1.8;
+  ctx.shadowColor = stanceColor;
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.moveTo(cxp - 13, cyp);
+  ctx.lineTo(cxp - 4, cyp);
+  ctx.moveTo(cxp + 4, cyp);
+  ctx.lineTo(cxp + 13, cyp);
+  ctx.moveTo(cxp, cyp - 13);
+  ctx.lineTo(cxp, cyp - 4);
+  ctx.moveTo(cxp, cyp + 4);
+  ctx.lineTo(cxp, cyp + 13);
+  ctx.stroke();
+  ctx.fillStyle = stanceColor;
+  ctx.beginPath();
+  ctx.arc(cxp, cyp, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  if (g.t - g.hitAt < 0.18) {
+    ctx.strokeStyle = "#ffb02e";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (const [sx2, sy2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      ctx.moveTo(cxp + sx2 * 6, cyp + sy2 * 6);
+      ctx.lineTo(cxp + sx2 * 13, cyp + sy2 * 13);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  const orbR = clamp(Math.min(w, h) * 0.115, 34, 66);
+  const bobY = g.moving ? Math.abs(Math.sin(g.t * 5.2)) * orbR * 0.14 : Math.sin(g.t * 1.8) * orbR * 0.03;
+  const recoil = clamp(1 - (g.t - g.lastShot) / 0.16, 0, 1);
+  const baseY = h + orbR * 0.28 + bobY + recoil * orbR * 0.34;
+  const gunX = cxp + orbR * 0.1;
+  ctx.save();
+  const barrelTop = baseY - orbR * 2.35;
+  const barrelGrad = ctx.createLinearGradient(gunX - orbR * 0.34, 0, gunX + orbR * 0.34, 0);
+  barrelGrad.addColorStop(0, "#04120a");
+  barrelGrad.addColorStop(0.5, "#123524");
+  barrelGrad.addColorStop(1, "#020a05");
+  ctx.fillStyle = barrelGrad;
+  ctx.beginPath();
+  ctx.moveTo(gunX - orbR * 0.2, barrelTop);
+  ctx.lineTo(gunX + orbR * 0.2, barrelTop);
+  ctx.lineTo(gunX + orbR * 0.42, baseY - orbR * 0.3);
+  ctx.lineTo(gunX - orbR * 0.42, baseY - orbR * 0.3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = stanceColor;
+  ctx.globalAlpha = 0.75;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(gunX, barrelTop + 4);
+  ctx.lineTo(gunX, baseY - orbR * 0.75);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.shadowColor = "#ffb02e";
+  ctx.shadowBlur = g.ammo > 0 ? 16 : 0;
+  ctx.strokeStyle = g.ammo > 0 ? "#ffb02e" : "rgba(255,255,255,0.25)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(gunX, barrelTop, orbR * 0.21, orbR * 0.09, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  const orbY = baseY - orbR * 0.72;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(gunX, orbY, orbR * 0.62, 0, Math.PI * 2);
+  ctx.clip();
+  const orbTile = list[Math.floor(g.t / 2.5) % list.length];
+  if (orbTile)
+    ctx.drawImage(orbTile, gunX - orbR * 0.62, orbY - orbR * 0.62, orbR * 1.24, orbR * 1.24);
+  ctx.fillStyle = stanceColor;
+  ctx.globalAlpha = 0.38;
+  ctx.fillRect(gunX - orbR * 0.62, orbY - orbR * 0.62, orbR * 1.24, orbR * 1.24);
+  ctx.restore();
+  ctx.strokeStyle = stanceColor;
+  ctx.shadowColor = stanceColor;
+  ctx.shadowBlur = 14;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(gunX, orbY, orbR * 0.62, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  for (const sgn of [-1, 1]) {
+    const hx = gunX + sgn * orbR * 0.78;
+    const hy = baseY - orbR * 0.42;
+    const hand = ctx.createRadialGradient(hx, hy, 2, hx, hy, orbR * 0.62);
+    hand.addColorStop(0, `${stanceColor}cc`);
+    hand.addColorStop(0.6, `${stanceColor}55`);
+    hand.addColorStop(1, `${stanceColor}00`);
+    ctx.fillStyle = hand;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, orbR * 0.5, orbR * 0.66, sgn * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+const WELCOME = [
+  { id: 0, from: "matrix", text: "Welcome to the labyrinth. Walls live 60s; one changes every 10s. Drag to look around.", kind: "system" },
+  { id: 1, from: "Aemona", text: "hey green one. ally me or challenge me — your call", kind: "bot" },
+  { id: 2, from: "Triglav", text: "blue healers heal on touch. violet ones plasma everyone. good luck", kind: "bot" }
+];
+function botReply(text) {
+  const s = text.toLowerCase();
+  if (/\b(hi|hello|hey|zdravo|živjo)\b/.test(s))
+    return pick(["hey! watch the walls, they move", "hello monk. green or red today?", "hi hi. plasma incoming, probably"]);
+  if (s.includes("ally") || s.includes("friend"))
+    return pick(["cast ally near me and we're green together", "friendship? in this labyrinth? yes. do it"]);
+  if (s.includes("challenge") || s.includes("fight") || s.includes("enemy"))
+    return pick(["challenge spell, red glow, let's dance", "careful what you wish for"]);
+  if (s.includes("heal") || s.includes("help") || s.includes("hp"))
+    return pick(["find a blue healer and hug it. or stand still — resting heals +5%/s", "the cube heals too, if it traps you"]);
+  if (s.includes("wall"))
+    return pick(["60 seconds each, one change every 10. they blink before dissolving", "walls are mandelbrots. they evolve. so do we"]);
+  if (s.includes("fire") || s.includes("ammo"))
+    return pick(["12 fireballs, one back every 5s when you're not shooting. patience"]);
+  if (s.includes("cube") || s.includes("trap"))
+    return pick(["cube = +5% a second. a prison that loves you"]);
+  return pick([
+    "heard. now dodge that plasma",
+    "the fractal walls agree with you",
+    "say more after this wall shift",
+    "noted in the matrix, monk",
+    "mm. and the labyrinth shifts again"
+  ]);
+}
+
+
+// ---------------------------------------------------------------------------
+// Vanilla UI shell: HUD, touch + keyboard input, chat, overlays, export.
+// ---------------------------------------------------------------------------
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $("gameCanvas");
+  var wrap = $("viewWrap");
+  var ctx = canvas.getContext("2d");
+  var game = resetGame();
+  var input = { joyX: 0, joyY: 0, firing: false };
+  var keys = new Set();
+  var sessionRuns = []; // best runs this session (nothing is stored)
+  var runRecorded = false;
+
+  // Ammo pips.
+  var pipsEl = $("ammoPips");
+  var pips = [];
+  for (var i = 0; i < MAX_AMMO; i++) {
+    var pip = document.createElement("span");
+    pip.className = "pip on";
+    pip.setAttribute("aria-hidden", "true");
+    pipsEl.appendChild(pip);
+    pips.push(pip);
+  }
+
+  // Chat.
+  var chatMsgs = $("chatMsgs");
+  function emit(from, text, kind) {
+    var p = document.createElement("p");
+    if (kind === "system") p.className = "system";
+    var who = document.createElement("span");
+    who.className = "from-" + kind;
+    who.textContent = from + ":";
+    p.appendChild(who);
+    p.appendChild(document.createTextNode(" " + text));
+    chatMsgs.appendChild(p);
+    while (chatMsgs.children.length > 60) chatMsgs.removeChild(chatMsgs.firstChild);
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+  }
+  function resetChat() {
+    chatMsgs.innerHTML = "";
+    WELCOME.forEach(function (m) { emit(m.from, m.text, m.kind); });
+  }
+  resetChat();
+
+  var chatPanel = $("chatPanel");
+  $("chatBtn").addEventListener("click", function () {
+    var open = chatPanel.hidden;
+    chatPanel.hidden = !open;
+    this.setAttribute("aria-label", open ? "Close chat" : "Open chat");
+    if (open) {
+      chatMsgs.scrollTop = chatMsgs.scrollHeight;
+      $("chatInput").focus();
+    }
+  });
+  $("chatForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var inputEl = $("chatInput");
+    var text = inputEl.value.trim();
+    if (!text) return;
+    inputEl.value = "";
+    emit("You", text, "player");
+    var bots = game.ents.filter(function (e) { return e.kind === "bot" && e.alive; });
+    if (bots.length > 0) {
+      var bot = pick(bots);
+      var reply = botReply(text);
+      window.setTimeout(function () { emit(bot.name, reply, "bot"); }, rand(700, 1500));
+    }
+  });
+
+  // Help + export.
+  $("helpBtn").addEventListener("click", function () { $("helpOverlay").hidden = false; });
+  $("helpClose").addEventListener("click", function () { $("helpOverlay").hidden = true; });
+
+  function download(filename, content, type) {
+    var blob = new Blob([content], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  $("downloadHtml").addEventListener("click", function () {
+    // Serialize a clean copy of this very page: the whole game is this file.
+    var clone = document.documentElement.cloneNode(true);
+    var msgs = clone.querySelector("#chatMsgs");
+    if (msgs) msgs.innerHTML = "";
+    ["chatPanel", "helpOverlay", "overOverlay", "statusPill", "bestText", "bestRuns"].forEach(function (id) {
+      var el = clone.querySelector("#" + id);
+      if (el) el.setAttribute("hidden", "");
+    });
+    var pipsClone = clone.querySelector("#ammoPips");
+    if (pipsClone) pipsClone.innerHTML = "";
+    download("matrix-labyrinth-3d.html", "<!doctype html>\n" + clone.outerHTML + "\n", "text/html");
+  });
+
+  $("downloadReadme").addEventListener("click", function () {
+    var readme = [
+      "# Matrix Labyrinth 3D",
+      "",
+      "A first-person labyrinth of living Mandelbrot fractal walls, in one",
+      "self-contained HTML file. No dependencies, no build step — open",
+      "`matrix-labyrinth-3d.html` in any modern browser, or serve it with",
+      "GitHub Pages.",
+      "",
+      "**Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.**",
+      "",
+      "## How to play",
+      "",
+      "- **Look** by dragging the view (or ◀ ▶ / arrow keys). **Move** with the",
+      "  joystick — up is forward, sideways strafes — or WASD. **Fire** with the",
+      "  FIRE button, space, or a tap/click on the view; fireballs fly from your",
+      "  crosshair.",
+      "- **Walls** are living Mandelbrot fractals. Each lives **60 seconds**; one",
+      "  wall appears or dissolves every **10 seconds**. A wall blinks as its life",
+      "  runs out. The **minimap** (top right) shows walls, characters and your",
+      "  facing.",
+      "- Sometimes the walls seal you in a **cube** — it heals you **+5% per",
+      "  second**. Standing inactive heals the same way.",
+      "- You carry **12 fireballs**; one regenerates every **5 seconds** while you",
+      "  are not shooting.",
+      "- **Blue healers** heal you on contact. **Violet enemies** shoot violet",
+      "  plasma at all players.",
+      "- **Ally spell** (Q) makes the nearest character (amber brackets) your",
+      "  friend — your hands and screen edge glow green. **Challenge spell** (E)",
+      "  makes them your enemy — you burn red. Allies fight for you; challenged",
+      "  healers turn hostile.",
+      "- **Chat** with the bot players — they answer, warn and gossip.",
+      "- Score grows by surviving and dissolving foes. Death ends the run.",
+      "",
+      "## Credits",
+      "",
+      "Game design by **daedryk (Zoran Pleterski)** — built with **Zora**, his",
+      "Muse. The raycasting engine, evolving Mandelbrot wall tiles, NPCs, spells",
+      "and bot chat all live in the single HTML file.",
+      "",
+      "## Licence",
+      "",
+      "MIT — use, fork and remix freely, but please keep the credit above intact:",
+      "\"Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.\"",
+      ""
+    ].join("\n");
+    download("README.md", readme, "text/markdown");
+  });
+
+  // Spells, look buttons, restart.
+  $("allyBtn").addEventListener("click", function () { castSpell(game, "ally", emit); });
+  $("challengeBtn").addEventListener("click", function () { castSpell(game, "challenge", emit); });
+  $("lookLeft").addEventListener("click", function () { game.yaw -= 0.4; game.lastActive = game.t; });
+  $("lookRight").addEventListener("click", function () { game.yaw += 0.4; game.lastActive = game.t; });
+  $("restartBtn").addEventListener("click", function () {
+    game = resetGame();
+    runRecorded = false;
+    $("overOverlay").hidden = true;
+    resetChat();
+  });
+
+  // Keyboard.
+  window.addEventListener("keydown", function (ev) {
+    var t = ev.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+    var k = ev.key.toLowerCase();
+    keys.add(k);
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) ev.preventDefault();
+    if (k === "q") castSpell(game, "ally", emit);
+    if (k === "e") castSpell(game, "challenge", emit);
+  });
+  window.addEventListener("keyup", function (ev) { keys.delete(ev.key.toLowerCase()); });
+
+  // Joystick: up = forward, sideways = strafe.
+  var joyEl = $("joystick");
+  var joyKnob = $("joyKnob");
+  var joyPointer = null;
+  function handleJoy(clientX, clientY) {
+    var rect = joyEl.getBoundingClientRect();
+    var dx = (clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+    var dy = (clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+    var len = Math.hypot(dx, dy);
+    if (len > 1) { dx /= len; dy /= len; }
+    input.joyX = dx;
+    input.joyY = dy;
+    joyKnob.style.transform = "translate(calc(-50% + " + dx * 26 + "px), calc(-50% + " + dy * 26 + "px))";
+  }
+  function endJoy() {
+    joyPointer = null;
+    input.joyX = 0;
+    input.joyY = 0;
+    joyKnob.style.transform = "translate(-50%, -50%)";
+  }
+  joyEl.addEventListener("pointerdown", function (ev) {
+    joyEl.setPointerCapture(ev.pointerId);
+    joyPointer = ev.pointerId;
+    handleJoy(ev.clientX, ev.clientY);
+  });
+  joyEl.addEventListener("pointermove", function (ev) {
+    if (joyPointer === ev.pointerId) handleJoy(ev.clientX, ev.clientY);
+  });
+  joyEl.addEventListener("pointerup", endJoy);
+  joyEl.addEventListener("pointercancel", endJoy);
+
+  // Drag on the view to look around; a quick tap/click fires.
+  var look = null;
+  canvas.addEventListener("pointerdown", function (ev) {
+    canvas.setPointerCapture(ev.pointerId);
+    look = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: 0, start: performance.now() };
+  });
+  canvas.addEventListener("pointermove", function (ev) {
+    if (!look || look.id !== ev.pointerId) return;
+    var dx = ev.clientX - look.x;
+    var dy = ev.clientY - look.y;
+    look.x = ev.clientX;
+    look.y = ev.clientY;
+    look.moved += Math.abs(dx) + Math.abs(dy);
+    game.yaw += dx * 0.0048;
+    game.pitch = clamp(game.pitch - dy * 0.0032, -0.38, 0.38);
+    if (look.moved > 6) game.lastActive = game.t;
+  });
+  canvas.addEventListener("pointerup", function (ev) {
+    var l = look;
+    look = null;
+    if (!l || l.id !== ev.pointerId) return;
+    if (l.moved < 8 && performance.now() - l.start < 400) playerShoot(game);
+  });
+  canvas.addEventListener("pointercancel", function () { look = null; });
+  canvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+
+  // FIRE button (hold to keep shooting).
+  var fireBtn = $("fireBtn");
+  fireBtn.addEventListener("pointerdown", function (ev) {
+    fireBtn.setPointerCapture(ev.pointerId);
+    input.firing = true;
+    playerShoot(game);
+  });
+  function endFire() { input.firing = false; }
+  fireBtn.addEventListener("pointerup", endFire);
+  fireBtn.addEventListener("pointercancel", endFire);
+  fireBtn.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+
+  // Canvas sizing.
+  function resize() {
+    var rect = wrap.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.max(50, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(50, Math.floor(rect.height * dpr));
+    canvas.style.width = rect.width + "px";
+    canvas.style.height = rect.height + "px";
+  }
+  resize();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+  window.addEventListener("resize", resize);
+
+  // HUD.
+  function fmtTime(sec) {
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+  function updateHud() {
+    var hp = Math.ceil(game.player.hp);
+    $("hpText").textContent = "HP " + hp + "/100";
+    $("stanceText").textContent = game.stance === "friend" ? "FRIEND · green" : "FOE · red";
+    var dot = $("stanceDot");
+    var stanceColor = game.stance === "friend" ? "#39ff7a" : "#ff3b4e";
+    dot.style.background = stanceColor;
+    dot.style.boxShadow = "0 0 10px " + stanceColor;
+    var fill = $("hpFill");
+    fill.style.width = hp + "%";
+    fill.style.background = hp > 35 ? "#39ff7a" : "#ff3b4e";
+    $("hpBar").setAttribute("aria-valuenow", String(hp));
+    for (var i = 0; i < pips.length; i++) pips[i].className = "pip" + (i < game.ammo ? " on" : "");
+    pipsEl.setAttribute("aria-label", "Fireballs " + game.ammo + " of 12");
+    $("ammoText").textContent = game.ammo + "/12" +
+      (game.ammo < MAX_AMMO ? " · +1 in " + Math.max(0, game.regenAt - game.t).toFixed(0) + "s" : "");
+    $("scoreText").textContent = "SCORE " + Math.floor(game.score);
+    $("killsText").textContent = "KILLS " + game.kills;
+    $("timeText").textContent = fmtTime(Math.floor(game.t));
+    $("shiftText").textContent = "WALL SHIFT " + Math.max(0, Math.ceil(game.nextShiftAt - game.t)) + "s";
+    if (sessionRuns.length > 0) {
+      var best = $("bestText");
+      best.hidden = false;
+      best.textContent = "BEST " + sessionRuns[0].score;
+    }
+    var trapped = game.t < game.trappedUntil;
+    var inactive = game.t - game.lastActive > 3;
+    var status = trapped
+      ? "CUBE TRAP · +5%/s · " + Math.ceil(game.trappedUntil - game.t) + "s"
+      : inactive && game.player.hp < 100 ? "RESTING · +5%/s" : "";
+    var pill = $("statusPill");
+    pill.hidden = !status;
+    pill.textContent = status;
+    var target = nearestTargetable(game);
+    $("spellTarget").textContent = target ? "spell target: " + target.name : "no one in spell range";
+  }
+
+  function showGameOver() {
+    $("overSummary").textContent =
+      "Score " + Math.floor(game.score) + " · Kills " + game.kills +
+      " · Survived " + fmtTime(Math.floor(game.t));
+    var box = $("bestRuns");
+    if (sessionRuns.length > 0) {
+      box.hidden = false;
+      box.innerHTML = "";
+      var title = document.createElement("p");
+      title.className = "best-title";
+      title.textContent = "BEST RUNS THIS SESSION";
+      box.appendChild(title);
+      sessionRuns.slice(0, 5).forEach(function (s, i) {
+        var p = document.createElement("p");
+        p.textContent = (i + 1) + ". " + s.score + " pts · " + s.kills + " kills · " + s.survivedSeconds + "s";
+        box.appendChild(p);
+      });
+    }
+    $("overOverlay").hidden = false;
+  }
+
+  // Main loop.
+  var last = performance.now();
+  var hudAt = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = clamp((now - last) / 1000, 0, 0.05);
+    last = now;
+    if (keys.has("arrowleft")) game.yaw -= 1.7 * dt;
+    if (keys.has("arrowright")) game.yaw += 1.7 * dt;
+    var keyForward = ((keys.has("w") || keys.has("arrowup")) ? 1 : 0) - ((keys.has("s") || keys.has("arrowdown")) ? 1 : 0);
+    var keyStrafe = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
+    update(game, dt, {
+      forward: clamp(keyForward - input.joyY, -1, 1),
+      strafe: clamp(keyStrafe + input.joyX, -1, 1),
+      firing: input.firing || keys.has(" ") || keys.has("j")
+    }, emit);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw(ctx, game, canvas.width / dpr, canvas.height / dpr);
+    if (game.over && !runRecorded) {
+      runRecorded = true;
+      sessionRuns.push({
+        score: Math.floor(game.score),
+        kills: game.kills,
+        survivedSeconds: Math.floor(game.t)
+      });
+      sessionRuns.sort(function (a, b) { return b.score - a.score; });
+      showGameOver();
+    }
+    if (now - hudAt > 120) {
+      hudAt = now;
+      updateHud();
+    }
+  }
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+    </script>
+  </body>
+</html>
