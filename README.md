@@ -37,3 +37,11 @@ MIT — fork it, learn from it, build on it. Please keep the design credit.
 Update 23 December 2026: you play as Ruevit; autofire on aim with turning controls in place of the FIRE button; fireballs dissipate across 4 wall lengths (damage falls with distance); 7 reappearing violet enemies and 12 bots named after Slavic deities; plasma causes twice a fireball's damage and the healing cube happens less often, so death is possible.
 
 A ♀️♂️❔ switch changes the player between Ruevit and Živa (or lets fate decide); the other follows as a companion bot. Switching kills the current player and restarts with the change of gender, remembered locally in browser data.
+
+## Ground rules (daedryk, 23 December 2026)
+
+For anyone who ever develops this further — the designer insists:
+
+1. All game characters must remain abstract — out of touch with reality.
+2. Power balance doesn't change.
+3. Sounds don't change.
