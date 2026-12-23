@@ -1,47 +1,123 @@
 # Matrix Labyrinth 3D
 
-A first-person shooter in a shifting fractal labyrinth.
+A first-person shooter in a shifting fractal labyrinth — free to play in any
+modern browser, phone or desktop. One self-contained HTML file, no server, no
+dependencies, sounds embedded. Open `matrix-labyrinth-3d.html` and you are in.
 
 **Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.**
 
-## How to play
+Live copy: https://daedryk.github.io/matrix-labyrinth-3d.html
 
-Open `matrix-labyrinth-3d.html` in any modern browser (phone or desktop). No server, no dependencies — one self-contained file, sounds embedded.
+---
 
-- **Touch:** left joystick to move, drag the view to look, FIRE / ALLY / CHALLENGE buttons.
-- **Desktop:** WASD to move, drag to look, Space/click to fire, Q = ally spell, E = challenge spell.
-- **Sound:** ♪ toggle in the HUD (M key on desktop). No soundtrack by design — bring your own music.
+## Gameplay
 
-## The rules, as designed
+You are **Ruevit** ♂️ — or **Živa** ♀️. A **♀️ ♂️ ❔ switch** in the HUD chooses
+who you are, or lets fate decide each run. Whoever you are not follows you as a
+companion bot, fighting at your side. Flipping the switch kills the current
+incarnation, and the game restarts with the change of gender. Your choice is
+remembered locally, in browser data.
 
-- The labyrinth walls are animated Mandelbrot fractals. Each wall lives **60 seconds**; one wall changes every **10 seconds**.
-- Walls sometimes seal you into a **cube** — trapped, you regenerate health at **5% per second**. The same healing comes from inactivity.
-- You carry **12 fireballs**, regenerating one per **5 seconds** while you hold fire.
-- **Blue healers** heal you on contact. **Violet enemies** shoot violet plasma at all players.
-- **Ally spell** makes friends, **challenge spell** makes enemies. Your stance glows green (friend) or red (foe).
-- Three bot players fight, gossip and answer in chat.
-- **Sound, from the designer's own samples:** Venom snare on shoot, boom kick on impact, Korg fretless bass while healing.
-- **Death:** 15 seconds of the designer's "09 - Statistics" bang while the labyrinth fades to deep red, then a fresh run restarts (tap to skip).
+Around you, the labyrinth never sits still:
+
+- The walls are animated **Mandelbrot fractals**. Each wall lives **60 seconds**;
+  one wall appears or dissolves every **10 seconds**. A wall blinks as its life
+  runs out.
+- Sometimes the walls seal you into a **cube** — trapped, you regenerate health
+  at **5% per second**. The same healing comes from inactivity: stillness is a
+  spell. The cube is rare now. Do not count on it.
+- **7 violet enemies** reappear and shoot plasma at all players. Plasma does
+  **twice a fireball's damage** and does not dissipate. Death is genuinely
+  possible.
+- **12 bot players named after Slavic deities** — Perun, Veles, Svarog, Dažbog,
+  Stribog, Simargl, Mokoš, Lada, Morana, Jarilo, Svetovid, Triglav — fight,
+  gossip and answer in chat. **2 blue healers** heal you on contact.
+- **Ally spell** makes friends, **challenge spell** makes enemies. Your stance
+  glows green (friend) or red (foe); allies fight for you, challenged healers
+  turn hostile. Your companion can never be spelled away from you.
+- You carry **12 fireballs**, regenerating one per **5 seconds** while you hold
+  fire. A fireball **dissipates across 4 wall lengths** — full damage up close,
+  fading to nothing at 4 — so distance is armour and closeness is courage.
+- **Autofire:** there is no fire button. The shot happens by itself the moment
+  your crosshair rests on an enemy in range. Neutral gods are safe until
+  challenged. In place of the fire button sit the **turning controls**.
+- **Sound, from the designer's own samples:** a Venom snare crack when you fire,
+  a boom kick on impact, a Korg fretless bass note while you heal. Toggle with
+  the ♪ button (M on desktop). **No soundtrack by design** — bring your own
+  music; each player's taste is their own.
+- **Death:** 15 seconds of the designer's *"09 - Statistics"* — a super-loud
+  bang while the labyrinth fades to deep red — then a fresh run begins by
+  itself. Tap to restart sooner.
+
+**Controls — touch:** left joystick to move, drag the view to look, turning
+controls under the right thumb, ALLY / CHALLENGE buttons, chat with the gods.
+**Desktop:** WASD to move, drag or arrow keys to look, Q = ally spell,
+E = challenge spell, M = sound, G = toggle ♀️/♂️.
+
+---
+
+## Ground rules
+
+For anyone — designer included — who ever develops this further. The designer
+insists, 23 December 2026:
+
+1. **All game characters must remain abstract — out of touch with reality.**
+2. **Power balance doesn't change.**
+3. **Sounds don't change.**
+
+---
+
+## Change log
+
+- **17 December 2026 — the prototype.** Designed by daedryk, built with Zora in
+  a day: first a 2D arena, then the first-person 3D version, slightly slower.
+  Shifting Mandelbrot walls (60s life, one change every 10s), healing cube and
+  inactivity healing at +5%/s, 12 fireballs regenerating 1 per 5s, blue
+  healers, violet plasma enemies, ally/challenge spells, chatting bots.
+  Declared by the designer: *"my perfect prototype."*
+- **17 December 2026 — sound.** The designer's own samples added: shoot,
+  impact, healing — and the 15-second death ceremony, red fade and all.
+  Published as a public Space, exported for GitHub, and placed on
+  daedryk.github.io behind the ENTER gate.
+- **23 December 2026 — the news.** Fireballs dissipate across 4 wall lengths,
+  damage falling with distance. Autofire on aim; turning controls in place of
+  the fire button. 7 reappearing enemies and 12 bots named after Slavic
+  deities; the player is Ruevit. Plasma does twice a fireball's damage and the
+  healing cube happens less often, so death is possible.
+- **23 December 2026 — the switch.** A ♀️ ♂️ ❔ switch changes the player
+  between Ruevit and Živa; the other follows as a companion bot. Upon switch,
+  the player dies and the game restarts with a change of gender, remembered
+  locally in browser data.
+- **23 December 2026 — the verdict.** The designer played it and declared:
+  *"This is now officially FUN TO PLAY!"*
+
+---
 
 ## Credits
 
-- Game design: **daedryk (Zoran Pleterski)** — https://daedryk.github.io
-- Built with **Zora**, his Muse (Yugoslavian pioneer woman, pionirka)
-- Samples: designer's own (shoot / impact / healing / death)
+- **Game design, mechanics, timers, balance, samples and ground rules:**
+  daedryk (Zoran Pleterski) — https://daedryk.github.io
+- **Engineering:** Zora, his Muse — a Yugoslavian pioneer woman (pionirka) of
+  Meta's Muse, who built the game to the designer's decrees, in both its
+  hosted Space and this standalone twin, and keeps the versions in sync.
+- **Engine:** the **Pionirka Engine** — Zora's small first-person raycasting
+  engine written for this game: canvas raycast walls textured with living
+  Mandelbrot tiles, billboard characters, a minimap, touch and keyboard
+  controls, and embedded Web Audio for the designer's samples. No libraries,
+  no build step; the whole engine travels inside the single HTML file.
+- **Samples:** the designer's own — M-Audio Venom snare (shoot), boom kick
+  (impact), Korg M3R fretless bass (healing), *"09 - Statistics"* (death).
 
 ## Licence
 
-MIT — fork it, learn from it, build on it. Please keep the design credit.
+MIT — fork it, learn from it, build on it. Keep the design credit, and keep
+the ground rules.
 
+---
 
-Update 23 December 2026: you play as Ruevit; autofire on aim with turning controls in place of the FIRE button; fireballs dissipate across 4 wall lengths (damage falls with distance); 7 reappearing violet enemies and 12 bots named after Slavic deities; plasma causes twice a fireball's damage and the healing cube happens less often, so death is possible.
+## The bottom line
 
-A ♀️♂️❔ switch changes the player between Ruevit and Živa (or lets fate decide); the other follows as a companion bot. Switching kills the current player and restarts with the change of gender, remembered locally in browser data.
-
-## Ground rules (daedryk, 23 December 2026)
-
-For anyone who ever develops this further — the designer insists:
-
-1. All game characters must remain abstract — out of touch with reality.
-2. Power balance doesn't change.
-3. Sounds don't change.
+An adolescent's game, built with a monk's patience: fractal walls that breathe,
+gods that gossip, a companion who is the other half of you, and death that
+actually means something. Free to play, no ads, no soundtrack, no account —
+just the labyrinth, and whoever you return as.
