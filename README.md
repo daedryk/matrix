@@ -21,7 +21,7 @@ Open `matrix-labyrinth-3d.html` in any modern browser (phone or desktop). No ser
 - **Ally spell** makes friends, **challenge spell** makes enemies. Your stance glows green (friend) or red (foe).
 - Three bot players fight, gossip and answer in chat.
 - **Sound, from the designer's own samples:** Venom snare on shoot, boom kick on impact, Korg fretless bass while healing.
-- **Death:** 15 seconds of the designer's "Statistics" bang while the labyrinth fades to deep red, then a fresh run restarts (tap to skip).
+- **Death:** 15 seconds of the designer's "09 - Statistics" bang while the labyrinth fades to deep red, then a fresh run restarts (tap to skip).
 
 ## Credits
 
@@ -32,3 +32,8 @@ Open `matrix-labyrinth-3d.html` in any modern browser (phone or desktop). No ser
 ## Licence
 
 MIT — fork it, learn from it, build on it. Please keep the design credit.
+
+
+Update 23 December 2026: you play as Ruevit; autofire on aim with turning controls in place of the FIRE button; fireballs dissipate across 4 wall lengths (damage falls with distance); 7 reappearing violet enemies and 12 bots named after Slavic deities; plasma causes twice a fireball's damage and the healing cube happens less often, so death is possible.
+
+A ♀️♂️❔ switch changes the player between Ruevit and Živa (or lets fate decide); the other follows as a companion bot. Switching kills the current player and restarts with the change of gender, remembered locally in browser data.
