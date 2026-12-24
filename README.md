@@ -88,6 +88,16 @@ insists, 23 December 2026:
   between Ruevit and Živa; the other follows as a companion bot. Upon switch,
   the player dies and the game restarts with a change of gender, remembered
   locally in browser data.
+- **24 December 2026 — the cube.** The labyrinth is a 24×24×24 cube; the
+  minimap shows the player's level. Walls are more numerous and sometimes a
+  wall randomly moves across 1 to 4 wall lengths, carrying any rider. All
+  characters can jump onto a wall, jump to 1.5 wall height and crouch to 0.5
+  their own height, crouching while jumping and vice versa (🔺🔻 buttons below
+  the turning control). The player auto-approaches and auto-aims at the
+  nearest visible enemy in fire range, but not challenged bots; the player's
+  controls override both. Battle is the companion's priority; the companion
+  follows when idle. Ground rules held: abstract characters, power balance
+  and sounds unchanged.
 - **23 December 2026 — the verdict.** The designer played it and declared:
   *"This is now officially FUN TO PLAY!"*
 
