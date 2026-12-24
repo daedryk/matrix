@@ -293,7 +293,7 @@
 
       <div class="view-fill">
         <div class="view" id="viewWrap">
-          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view inside a 24 by 24 by 24 cube. You are Ruevit or Živa, and the other follows you. Drag or use the TURN pad to look around; auto-aim and auto-approach engage the nearest visible enemy in fire range unless you take over, and autofire shoots. Use the joystick to move, the triangle buttons below the TURN pad to jump and crouch, and ally and challenge spells on the nearest character. The minimap shows your level."></canvas>
+          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view inside a 24 by 24 by 24 cube. You are Ruevit or Živa, and the other follows you. Drag or use the TURN pad to look around; tap or click a wall to access it — your character auto-paths onto its top if a path of movement and jumps exists, saying Access granted, or Access denied if not, overriding auto-approach and auto-aim. Auto-aim and auto-approach otherwise engage the nearest visible enemy in fire range unless you take over, and autofire shoots. Damage flashes the view red; healing glows blue. Use the joystick to move, the triangle buttons below the TURN pad to jump and crouch, and ally and challenge spells on the nearest character. The minimap shows your level."></canvas>
           <div class="status-pill" id="statusPill" hidden></div>
           <button type="button" class="death-banner" id="deathBanner" hidden aria-label="Restart now">
             <span class="death-title">SIGNAL DISSOLVED</span>
@@ -316,6 +316,8 @@
                 <li>You are <b>Ruevit ♂️</b> or <b>Živa ♀️</b>, inside a <b>24×24×24 cube</b> — 24 levels high. <b>Look / turn</b> by dragging the view, with the <b>TURN pad</b> where the fire button used to be (right thumb; up/down tilts), or ← → arrow keys. <b>Move</b> with the left joystick — up is forward, sideways strafes — or WASD.</li>
                 <li><b>Jump 🔺 and crouch 🔻</b> with the buttons <b>below the TURN pad</b> (or <b>Space</b> and <b>C</b>). Everyone can do both — you, your companion, the bots, healers and enemies. A jump rises <b>1.5 wall heights</b>, enough to land <b>on top of a wall</b> and climb the labyrinth level by level. Crouching halves your height. You may <b>crouch while jumping</b>, and <b>jump while crouched</b>.</li>
                 <li><b>Auto-approach &amp; auto-aim:</b> left to yourself, your character automatically <b>approaches</b> and <b>aims at</b> the <b>nearest visible enemy within fire range</b> (4 wall lengths) — violet enemies only, <b>never a bot you challenged</b>. Your own controls <b>override</b> them: touch the joystick and you walk where you please; turn the view and the aim is yours again.</li>
+                <li><b>Tap a wall to access it:</b> tapping (or clicking) a wall in the view is an <b>exploration action</b>, not an aim action. Your character automatically finds a <b>path of movement and jumps</b> onto the top of that wall — climbing staircases of walls, hopping gaps, folding under low ceilings. If a path exists the game says <b>“Access granted”</b> and the <b>auto path overrides auto-approach and auto-aim</b> until you arrive; amber dots mark the route and a bracket marks the wall. If no path reaches it, <b>“Access denied”</b>. Tap another wall to redirect; your own movement, jump or crouch takes over and cancels the path. Walls shifting mid-route force a replan — access can still be denied after all.</li>
+                <li><b>Damage flashes the viewport red</b> on impact, harder for harder hits. <b>Healing makes it glow blue</b> — resting, the cube, or a healer's touch.</li>
                 <li><b>Autofire:</b> there is no fire button. The shot happens by itself the moment your crosshair is on an <b>enemy</b> (violet ones, or anyone you challenged) within range — the crosshair turns amber on lock. Neutral bots and allies are never autofired; challenge a bot first if you want a duel.</li>
                 <li>A <b>fireball dissipates across 4 wall lengths</b>: up to <b>16 damage</b> point-blank, fading gradually to nothing at 4 walls — you can watch it shrink and dim as it flies. Get close for real damage.</li>
                 <li><b>Walls</b> are living Mandelbrot fractals, and they always fill exactly <b>25% of the labyrinth</b> — <b>3,456</b> of the 13,824 possible wall positions in the 24×24×24 cube. Every <b>12 seconds, 5% of the labyrinth changes randomly</b>: 346 walls dissolve and 346 rise elsewhere (692 cells), so the quarter-density never drifts. Sometimes a wall also <b>slides across 1 to 4 wall lengths</b> (ride it, if you are standing on it). The <b>minimap</b> (top right) shows <b>your level</b> — its walls, the characters on it, and your facing.</li>
@@ -362,7 +364,7 @@
               <button type="button" class="ally-btn" id="allyBtn" aria-label="Cast ally spell on nearest character">ALLY</button>
               <button type="button" class="challenge-btn" id="challengeBtn" aria-label="Cast challenge spell on nearest character">CHALLENGE</button>
             </div>
-            <p class="keys-hint">drag / TURN pad to look · WASD move · 🔺 Space jump · 🔻 C crouch · auto-aim + autofire engage foes · Q ally · E challenge · G switch ♀️/♂️</p>
+            <p class="keys-hint">drag / TURN pad to look · tap a wall to access it · WASD move · 🔺 Space jump · 🔻 C crouch · auto-aim + autofire engage foes · Q ally · E challenge · G switch ♀️/♂️</p>
           </div>
           <div class="turn-column">
             <div class="joystick turn-pad" id="turnPad" role="application" aria-label="Turning pad: push left or right to turn, up or down to tilt your view. Auto-aim and autofire engage the nearest visible enemy in fire range unless you are turning yourself.">
@@ -4548,6 +4550,11 @@ function resetGame(genderPref) {
     yaw: -Math.PI / 2,
     pitch: 0,
     hitAt: -9,
+    damageAt: -9, // last damage taken: the viewport flashes red
+    damageAmt: 0,
+    healAt: -9, // last healing received: the viewport glows blue
+    access: null, // tap-a-wall auto path, overriding auto-approach/aim
+    accessMsg: null, // { text, granted, until } for the status pill
     moving: false
   };
   // Your companion, 12 bots named for Slavic deities, 2 healers,
@@ -4822,6 +4829,7 @@ function trapInCube(g, emit) {
   }
   rebuildWallIndex(g);
   g.cubeCells = ring;
+  g.access = null; // sealed in: no auto path out of the healing cube
   balanceWalls(g, ring); // cube walls count toward the 25%
   g.trappedUntil = g.t + CUBE_TIME;
   burst(g, g.player.x, g.player.y, g.player.z + 0.5, "#38b6ff", 22, 2.6);
@@ -4964,6 +4972,556 @@ function playerAutofire(g) {
   g.regenAt = g.t + FIREBALL_RELOAD;
   shoot(g, g.player, target.x, target.y, chestZ(target), "fire", "foes", FIREBALL_DAMAGE, 6.5);
 }
+// ---------------------------------------------------------------------------
+// Tap a wall to access it: tapping (or clicking) a wall in the viewport
+// replaces the old aim action with exploration. The game pathfinds a route
+// of movement and jumps onto the top of that wall; if a path exists it
+// says "Access granted" and the character follows it, overriding
+// auto-approach and auto-aim. If no path exists: "Access denied".
+// The player's own movement controls still override the auto path.
+//
+// Pathfinding runs over standable spots: a cell (cx, cy) with feet at
+// height z, where the cell at z is empty and either z is the floor or a
+// wall top supports it. Edges walk or drop to a neighbouring column, jump
+// up one level onto a wall, or jump a gap of up to two cells — the same
+// body, jump height and collision the player already has.
+// ---------------------------------------------------------------------------
+function standableAt(g, cx, cy, z) {
+  return z >= 0 && z < LEVELS &&
+    !wallInCell(g, cx, cy, z) &&
+    (z === 0 || wallInCell(g, cx, cy, z - 1));
+}
+// Can the character get from standable node a to (bx, by, bz)? Returns
+// { jump, cost } or null. Jump edges are checked against the jump arc:
+// feet peak 1.5 wall heights above the take-off, body folded a little.
+// `has(cx, cy, cz)` reads the wall grid.
+function accessTransition(has, a, bx, by, bz) {
+  const dz = bz - a.z;
+  if (dz > 1)
+    return null; // a 1.5-height jump lands at most one level up
+  const dx = bx - a.cx;
+  const dy = by - a.cy;
+  const distCells = Math.hypot(dx, dy);
+  const jump = dz === 1 || distCells > 1.45;
+  if (dx !== 0 && dy !== 0 && Math.max(Math.abs(dx), Math.abs(dy)) === 1) {
+    // Diagonal step: if both orthogonal columns are walled at body
+    // height, the corner cannot be squeezed through, jump or not.
+    const cornerBlocked = (cx, cy) => {
+      for (let cz = a.z; cz <= Math.max(a.z, bz); cz++)
+        if (has(cx, cy, cz))
+          return true;
+      return false;
+    };
+    if (cornerBlocked(a.cx + dx, a.cy) && cornerBlocked(a.cx, a.cy + dy))
+      return null;
+  }
+  if (!jump) {
+    // Walk or drop into the neighbouring column: no wall may block the
+    // body at entry height, and no terrace may intercept the landing.
+    for (let cz = bz + 1; cz <= a.z; cz++)
+      if (has(bx, by, cz))
+        return null;
+  } else {
+    const steps = Math.max(4, Math.ceil(distCells / 0.16));
+    const perpX = -dy / distCells * 0.28; // body radius, roughly
+    const perpY = dx / distCells * 0.28;
+    for (let i = 1; i < steps; i++) {
+      const s = i / steps;
+      if (s < 0.18)
+        continue; // still leaving the take-off column
+      const x = a.cx + 0.5 + dx * s;
+      const y = a.cy + 0.5 + dy * s;
+      const feet = a.z + dz * s + (1.5 - 0.5 * dz) * 4 * s * (1 - s);
+      const czLo = Math.floor(feet + 0.06);
+      const czHi = Math.floor(feet + 0.55); // folded body, crouching mid-jump
+      for (const off of [0, 1, -1]) {
+        const cx = Math.floor(x + perpX * off);
+        const cy = Math.floor(y + perpY * off);
+        for (let cz = czLo; cz <= czHi; cz++)
+          if (has(cx, cy, cz))
+            return null;
+      }
+    }
+  }
+  return {
+    jump,
+    cost: distCells + (jump ? 0.35 : 0) +
+      Math.max(0, dz) * 0.5 + Math.max(0, -dz) * 0.05
+  };
+}
+function findAccessPath(g, goal, blocked = null) {
+  if (!standableAt(g, goal.cx, goal.cy, goal.z))
+    return null;
+  // Flat wall grid for fast lookups during the search.
+  const grid = new Uint8Array(POSSIBLE_WALLS);
+  for (const key of g.wallCells)
+    grid[key] = 1;
+  const has = (cx, cy, cz) =>
+    cx >= 0 && cy >= 0 && cz >= 0 && cx < COLS && cy < ROWS && cz < LEVELS &&
+    grid[cx + cy * COLS + cz * COLS * ROWS] === 1;
+  const start = {
+    cx: clamp(Math.floor(g.player.x), 0, COLS - 1),
+    cy: clamp(Math.floor(g.player.y), 0, ROWS - 1),
+    z: clamp(Math.round(g.player.z), 0, LEVELS - 1),
+    jump: false,
+    len: 0
+  };
+  const keyOf = (cx, cy, z) => cx + cy * COLS + z * COLS * ROWS;
+  const startKey = keyOf(start.cx, start.cy, start.z);
+  const goalKey = keyOf(goal.cx, goal.cy, goal.z);
+  if (startKey === goalKey)
+    return [start];
+  const standCache = new Map();
+  const standables = (cx, cy) => {
+    const k = cx + cy * COLS;
+    let list = standCache.get(k);
+    if (!list) {
+      list = [];
+      for (let z = 0; z < LEVELS; z++)
+        if (!has(cx, cy, z) && (z === 0 || has(cx, cy, z - 1)))
+          list.push(z);
+      standCache.set(k, list);
+    }
+    return list;
+  };
+  const heuristic = (cx, cy, z) =>
+    Math.hypot(goal.cx - cx, goal.cy - cy) + Math.max(0, goal.z - z) * 0.5;
+  const nodeOf = new Map([[startKey, start]]);
+  const cameFrom = new Map();
+  const gScore = new Map([[startKey, 0]]);
+  const closed = new Set();
+  const heap = [[heuristic(start.cx, start.cy, start.z), startKey]];
+  const heapPush = (item) => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (heap[parent][0] <= heap[i][0])
+        break;
+      const tmp = heap[parent];
+      heap[parent] = heap[i];
+      heap[i] = tmp;
+      i = parent;
+    }
+  };
+  const heapPop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      for (;;) {
+        const left = i * 2 + 1;
+        const right = left + 1;
+        let smallest = i;
+        if (left < heap.length && heap[left][0] < heap[smallest][0])
+          smallest = left;
+        if (right < heap.length && heap[right][0] < heap[smallest][0])
+          smallest = right;
+        if (smallest === i)
+          break;
+        const tmp = heap[smallest];
+        heap[smallest] = heap[i];
+        heap[i] = tmp;
+        i = smallest;
+      }
+    }
+    return top;
+  };
+  while (heap.length > 0) {
+    const [, key] = heapPop();
+    if (closed.has(key))
+      continue;
+    closed.add(key);
+    if (key === goalKey) {
+      const path = [];
+      let k = key;
+      while (k !== undefined) {
+        path.push(nodeOf.get(k));
+        k = cameFrom.get(k);
+      }
+      return path.reverse();
+    }
+    const a = nodeOf.get(key);
+    const baseCost = gScore.get(key);
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if (dx === 0 && dy === 0)
+          continue;
+        const bx = a.cx + dx;
+        const by = a.cy + dy;
+        if (bx < 0 || by < 0 || bx >= COLS || by >= ROWS)
+          continue;
+        // Landing candidates in that column: the highest standable spot
+        // at or below take-off height, one level up, and the goal itself.
+        const candidates = new Set();
+        let land = -1;
+        for (const z of standables(bx, by)) {
+          if (z <= a.z)
+            land = z;
+          else if (z === a.z + 1)
+            candidates.add(z);
+          else
+            break;
+        }
+        if (land >= 0)
+          candidates.add(land);
+        if (bx === goal.cx && by === goal.cy && goal.z <= a.z + 1)
+          candidates.add(goal.z);
+        for (const bz of candidates) {
+          if (blocked && blocked.has(
+              `${a.cx},${a.cy},${a.z}>${bx},${by},${bz}`))
+            continue;
+          const edge = accessTransition(has, a, bx, by, bz);
+          if (!edge)
+            continue;
+          const bKey = keyOf(bx, by, bz);
+          const cost = baseCost + edge.cost;
+          if (cost < (gScore.get(bKey) ?? 1 / 0)) {
+            gScore.set(bKey, cost);
+            cameFrom.set(bKey, key);
+            nodeOf.set(bKey, {
+              cx: bx, cy: by, z: bz,
+              jump: edge.jump,
+              len: Math.hypot(dx, dy)
+            });
+            heapPush([cost + heuristic(bx, by, bz), bKey]);
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+// Which wall is under the tap? Cast the same ray the renderer uses for
+// that screen point through the cube (voxel traversal), and test any
+// sliding wall as a free box. Returns { wall, t } or null.
+function pickWallAt(g, sx, sy, w, h) {
+  const px = g.player.x;
+  const py = g.player.y;
+  const ez = eyeZ(g.player);
+  const dirX = Math.cos(g.yaw);
+  const dirY = Math.sin(g.yaw);
+  const focal = Math.max(w, h) * 0.62;
+  const tanHalf = w / 2 / focal;
+  const cameraX = 2 * sx / w - 1;
+  const rayX = dirX - dirY * tanHalf * cameraX;
+  const rayY = dirY + dirX * tanHalf * cameraX;
+  const rayZ = g.pitch - (sy - h / 2) / focal; // pitch is a slope
+  let staticHit = null;
+  let cellX = Math.floor(px);
+  let cellY = Math.floor(py);
+  let cellZ = Math.floor(ez);
+  const stepX = rayX > 0 ? 1 : -1;
+  const stepY = rayY > 0 ? 1 : -1;
+  const stepZ = rayZ > 0 ? 1 : -1;
+  const tDeltaX = rayX !== 0 ? Math.abs(1 / rayX) : 1 / 0;
+  const tDeltaY = rayY !== 0 ? Math.abs(1 / rayY) : 1 / 0;
+  const tDeltaZ = rayZ !== 0 ? Math.abs(1 / rayZ) : 1 / 0;
+  let tMaxX = rayX !== 0 ? (rayX > 0 ? cellX + 1 - px : px - cellX) * tDeltaX : 1 / 0;
+  let tMaxY = rayY !== 0 ? (rayY > 0 ? cellY + 1 - py : py - cellY) * tDeltaY : 1 / 0;
+  let tMaxZ = rayZ !== 0 ? (rayZ > 0 ? cellZ + 1 - ez : ez - cellZ) * tDeltaZ : 1 / 0;
+  for (let guard = 0; guard < 160; guard++) {
+    let t;
+    if (tMaxX <= tMaxY && tMaxX <= tMaxZ) {
+      t = tMaxX;
+      tMaxX += tDeltaX;
+      cellX += stepX;
+    } else if (tMaxY <= tMaxZ) {
+      t = tMaxY;
+      tMaxY += tDeltaY;
+      cellY += stepY;
+    } else {
+      t = tMaxZ;
+      tMaxZ += tDeltaZ;
+      cellZ += stepZ;
+    }
+    if (t > 34)
+      break;
+    if (cellX < 0 || cellY < 0 || cellZ < 0 ||
+        cellX >= COLS || cellY >= ROWS || cellZ >= LEVELS)
+      break; // out through the cube's face, floor or ceiling: no wall
+    if (wallInCell(g, cellX, cellY, cellZ)) {
+      const list = g.wallColumns.get(cellX + cellY * COLS) || [];
+      const wall = list.find((cand) => cand.cz === cellZ);
+      if (wall)
+        staticHit = { wall, t };
+      break;
+    }
+  }
+  let best = staticHit;
+  for (const wall of g.movingWalls) {
+    let t0 = 0;
+    let t1 = 1 / 0;
+    const axes = [
+      [px, rayX, wall.x, wall.x + 1],
+      [py, rayY, wall.y, wall.y + 1],
+      [ez, rayZ, wall.cz, wall.cz + 1]
+    ];
+    let ok = true;
+    for (const [origin, dir, lo, hi] of axes) {
+      if (Math.abs(dir) < 1e-9) {
+        if (origin < lo || origin > hi) {
+          ok = false;
+          break;
+        }
+      } else {
+        let ta = (lo - origin) / dir;
+        let tb = (hi - origin) / dir;
+        if (ta > tb) {
+          const tmp = ta;
+          ta = tb;
+          tb = tmp;
+        }
+        t0 = Math.max(t0, ta);
+        t1 = Math.min(t1, tb);
+      }
+    }
+    if (ok && t1 >= t0 && t0 > 0.03 && t0 <= 34 &&
+        (!best || t0 < best.t))
+      best = { wall, t: t0 };
+  }
+  return best;
+}
+function accessMessage(g, granted, detail, emit) {
+  g.accessMsg = {
+    text: granted ? "ACCESS GRANTED" : "ACCESS DENIED",
+    granted,
+    until: g.t + 2.6
+  };
+  emit("matrix",
+    (granted ? "Access granted" : "Access denied") +
+    (detail ? " — " + detail : "") + ".",
+    "system");
+}
+function startAccessPath(g, goal, path, blocked = null) {
+  g.access = {
+    goal,
+    path,
+    idx: path.length > 1 ? 1 : 0,
+    startedAt: g.t,
+    deadline: g.t + 12 + path.length * 2.2,
+    bestDist: 1 / 0,
+    progressAt: g.t,
+    replans: 0,
+    blocked: blocked || new Set(), // edges that already failed once
+    stillX: g.player.x,
+    stillY: g.player.y,
+    stillAt: g.t
+  };
+  g.player.crouching = false;
+  g.lastActive = g.t;
+}
+// Replan from wherever the character now stands (walls shifted, a jump
+// fell short, progress stalled). A failed edge is blacklisted so the
+// new route tries another way. False means the path is lost.
+function replanAccess(g, emit, countIt = true, blockEdge = false) {
+  const access = g.access;
+  if (!access)
+    return false;
+  const blocked = new Set(access.blocked);
+  if (blockEdge) {
+    const wp = access.path[access.idx];
+    const prev = access.path[access.idx - 1];
+    if (wp && prev)
+      blocked.add(`${prev.cx},${prev.cy},${prev.z}>${wp.cx},${wp.cy},${wp.z}`);
+  }
+  let path = findAccessPath(g, access.goal, blocked);
+  if (!path && blocked.size > 0) {
+    // Blacklisting exhausted every route: one clean-slate retry from
+    // wherever the character now stands before access is denied.
+    blocked.clear();
+    path = findAccessPath(g, access.goal, blocked);
+  }
+  if (!path) {
+    g.access = null;
+    g.player.crouching = false;
+    accessMessage(g, false, "the labyrinth changed and the path is lost", emit);
+    return false;
+  }
+  const replans = access.replans + (countIt ? 1 : 0);
+  startAccessPath(g, access.goal, path, blocked);
+  g.access.replans = replans;
+  g.access.startedAt = access.startedAt;
+  return true;
+}
+function requestAccess(g, sx, sy, w, h, emit) {
+  if (g.over)
+    return;
+  const pick = pickWallAt(g, sx, sy, w, h);
+  if (!pick) {
+    g.access = null;
+    accessMessage(g, false, "no wall there to access", emit);
+    return;
+  }
+  const wall = pick.wall;
+  const goal = {
+    // A sliding wall is accessed where it will come to rest.
+    cx: wall.moving ? wall.moving.toX : wall.cx,
+    cy: wall.moving ? wall.moving.toY : wall.cy,
+    cz: wall.cz,
+    z: wall.cz + 1,
+    wall
+  };
+  if (goal.z >= LEVELS) {
+    g.access = null;
+    accessMessage(g, false, "no room to stand above that wall", emit);
+    return;
+  }
+  if (g.player.grounded &&
+      Math.floor(g.player.x) === goal.cx &&
+      Math.floor(g.player.y) === goal.cy &&
+      Math.abs(g.player.z - goal.z) < 0.4) {
+    g.access = null;
+    accessMessage(g, true, "you already stand on that wall", emit);
+    return;
+  }
+  const path = findAccessPath(g, goal);
+  if (!path || path.length < 2) {
+    g.access = null;
+    accessMessage(g, false, "no path of movement and jumps reaches that wall", emit);
+    return;
+  }
+  startAccessPath(g, goal, path);
+  accessMessage(g, true,
+    `path found to the level ${goal.cz + 1} wall — ` +
+    `${path.length - 1} step${path.length > 2 ? "s" : ""}, ` +
+    "auto-approach and auto-aim overridden",
+    emit);
+}
+// Follow the granted path: steer waypoint to waypoint, jump where the
+// edge demands it (folding mid-jump, landing speed matched to the arc),
+// and aim the view along the route. Returns true while the path owns
+// the character, suppressing auto-approach and auto-aim.
+function followAccess(g, dt, emit) {
+  const access = g.access;
+  const player = g.player;
+  if (!access)
+    return false;
+  const goal = access.goal;
+  const goalGone = goal.wall
+    ? !g.walls.includes(goal.wall) ||
+      (!goal.wall.moving && !wallInCell(g, goal.cx, goal.cy, goal.cz))
+    : !wallInCell(g, goal.cx, goal.cy, goal.cz);
+  if (goalGone) {
+    g.access = null;
+    player.crouching = false;
+    accessMessage(g, false, "that wall is gone", emit);
+    return false;
+  }
+  if (player.grounded &&
+      Math.floor(player.x) === goal.cx &&
+      Math.floor(player.y) === goal.cy &&
+      Math.abs(player.z - goal.z) < 0.4) {
+    g.access = null;
+    player.crouching = false;
+    g.accessMsg = {
+      text: `ACCESS GRANTED · LEVEL ${levelOf(player)}/${LEVELS}`,
+      granted: true,
+      until: g.t + 2.6
+    };
+    return false;
+  }
+  if (g.t > access.deadline || access.replans > 6) {
+    if (!replanAccess(g, emit, true, true) || g.access.replans > 6) {
+      if (g.access) {
+        g.access = null;
+        player.crouching = false;
+        accessMessage(g, false, "the path could not be completed", emit);
+      }
+      return false;
+    }
+    return followAccess(g, dt, emit);
+  }
+  const wp = access.path[access.idx];
+  if (!wp) {
+    g.access = null;
+    player.crouching = false;
+    return false;
+  }
+  const prev = access.path[access.idx - 1] || wp;
+  const dx = wp.cx + 0.5 - player.x;
+  const dy = wp.cy + 0.5 - player.y;
+  const flat = Math.hypot(dx, dy);
+  // Stuck in a pocket (bouncing under a ceiling, wedged on a corner):
+  // blacklist this edge and route another way.
+  if (dist(player.x, player.y, access.stillX, access.stillY) > 0.12) {
+    access.stillX = player.x;
+    access.stillY = player.y;
+    access.stillAt = g.t;
+  } else if (g.t - access.stillAt > 1.6) {
+    if (!replanAccess(g, emit, true, true))
+      return false;
+    return followAccess(g, dt, emit);
+  }
+  if (player.grounded && flat < 0.3 && Math.abs(player.z - wp.z) < 0.4) {
+    access.idx += 1;
+    access.bestDist = 1 / 0;
+    access.progressAt = g.t;
+    if (access.idx >= access.path.length) {
+      g.access = null;
+      player.crouching = false;
+      g.accessMsg = {
+        text: `ACCESS GRANTED · LEVEL ${levelOf(player)}/${LEVELS}`,
+        granted: true,
+        until: g.t + 2.6
+      };
+      return false;
+    }
+    return followAccess(g, dt, emit);
+  }
+  if (flat < access.bestDist - 0.05) {
+    access.bestDist = flat;
+    access.progressAt = g.t;
+  } else if (g.t - access.progressAt > 3 && player.grounded) {
+    if (!replanAccess(g, emit, true, true))
+      return false;
+    return followAccess(g, dt, emit);
+  }
+  if (wp.jump && player.grounded) {
+    if (player.z < prev.z - 0.45 && player.z < wp.z - 0.45) {
+      // Fell short of the take-off level: find a fresh route.
+      if (!replanAccess(g, emit, true, true))
+        return false;
+      return followAccess(g, dt, emit);
+    }
+    // Jump early: an intermediate wall face must not stop the approach
+    // before the trigger distance is reached.
+    const trigger = clamp(wp.len * 0.98, 0.95, 2.05);
+    if (flat <= trigger && Math.abs(player.z - prev.z) < 0.6) {
+      if (tryJump(g, player))
+        player.crouching = true; // fold mid-jump, under low ceilings
+    }
+  }
+  if (!player.grounded && wp.jump)
+    player.crouching = true;
+  else if (player.grounded)
+    player.crouching = false;
+  let scale = 1;
+  if (!player.grounded && wp.jump) {
+    // Match horizontal speed to the remaining arc so the landing
+    // settles on the waypoint instead of overshooting the wall.
+    const disc = player.vz * player.vz + 2 * GRAVITY * (player.z - wp.z);
+    const tLand = disc < 0 ? 0.3 :
+      clamp((player.vz + Math.sqrt(disc)) / GRAVITY, 0.12, 1.4);
+    scale = clamp(flat / tLand / 2.6, 0.12, 1);
+  } else if (player.grounded && !wp.jump && flat < 0.4) {
+    scale = clamp(flat / 0.4, 0.25, 1); // settle onto the spot
+  }
+  moveEnt(g, player, dx, dy, dt, 2.6, scale);
+  g.moving = true;
+  g.lastActive = g.t;
+  // The path aims the view — unless the player's own hands are turning.
+  if (g.t - g.manualAimAt > 0.5 && flat > 0.25) {
+    let diff = Math.atan2(dy, dx) - g.yaw;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    g.yaw += clamp(diff, -5 * dt, 5 * dt);
+    const wantPitch = clamp((wp.z + 0.45 - eyeZ(player)) / Math.max(flat, 0.6), -1.15, 1.15);
+    g.pitch += clamp(wantPitch - g.pitch, -3.2 * dt, 3.2 * dt);
+  }
+  return true;
+}
 const BOT_AMBIENT = [
   "these walls breathe. anyone else see the fractal shift?",
   "healer near the south wall if you need it",
@@ -4979,13 +5537,19 @@ const BOT_AMBIENT = [
   "jumped onto a wall, saw level twelve. the cube is tall, monk",
   "crouch mid-jump. fold like a monk, land like a cat",
   "that wall just slid three lengths with me on it. free ride",
-  "twenty-four levels and the gods still gossip on every one"
+  "twenty-four levels and the gods still gossip on every one",
+  "tap a wall, monk. access granted or denied — the labyrinth decides",
+  "red flash means it landed. blue glow means you're mending"
 ];
 function damage(g, target, dmg, fromPlayer, emit) {
   if (!target.alive)
     return;
   target.hp -= dmg;
   target.flashAt = g.t;
+  if (target.kind === "player" && dmg > 0) {
+    g.damageAt = g.t; // impact: the viewport flashes red
+    g.damageAmt = Math.min(dmg, 40);
+  }
   if (fromPlayer)
     g.hitAt = g.t;
   burst(g, target.x, target.y, target.z + 0.5, target.kind === "enemy" ? "#b45cff" : "#ffb02e", 6, 1.8);
@@ -4996,6 +5560,7 @@ function damage(g, target, dmg, fromPlayer, emit) {
   burst(g, target.x, target.y, target.z + 0.5, "#ffffff", 26, 3);
   if (target.kind === "player") {
     g.over = true;
+    g.access = null;
     g.deathFade = 0;
     emit("matrix", `${target.name}'s signal dissolves into the labyrinth.`, "system");
     return;
@@ -5090,6 +5655,10 @@ function update(g, dt, input, emit) {
   if (g.t >= g.nextShiftAt) {
     g.nextShiftAt = g.t + SHIFT_EVERY;
     shiftWalls(g, emit);
+    // The labyrinth changed under the granted path: replan it, or the
+    // access is denied after all.
+    if (g.access && g.player.grounded)
+      replanAccess(g, emit, false);
   }
   if (g.t >= g.nextCubeAt && g.t >= g.trappedUntil) {
     g.nextCubeAt = g.t + rand(CUBE_EVERY[0], CUBE_EVERY[1]);
@@ -5114,7 +5683,14 @@ function update(g, dt, input, emit) {
   const my = dirY * fwd + rightY * str;
   const mag = Math.hypot(mx, my);
   g.moving = mag > 0.15;
-  if (g.moving) {
+  // A granted access path overrides auto-approach and auto-aim; the
+  // player's own movement, jump or crouch overrides the path.
+  if (g.access && (input.manualMove || input.jump || input.crouch || trapped))
+    g.access = null;
+  const accessActive = g.access ? followAccess(g, dt, emit) : false;
+  if (accessActive) {
+    // The path owns movement and aim this frame.
+  } else if (g.moving) {
     moveEnt(g, g.player, mx, my, dt, 2.6, mag);
     g.lastActive = g.t;
   } else if (foe && !trapped && g.t - g.manualMoveAt > 0.5) {
@@ -5133,7 +5709,7 @@ function update(g, dt, input, emit) {
       g.lastActive = g.t;
     }
   }
-  if (foe && g.t - g.manualAimAt > 0.5) {
+  if (!accessActive && foe && g.t - g.manualAimAt > 0.5) {
     // Auto-aim: turn the view onto that same enemy, up or down the cube.
     const dx = foe.x - g.player.x;
     const dy = foe.y - g.player.y;
@@ -5166,6 +5742,7 @@ function update(g, dt, input, emit) {
   const inactive = g.t - g.lastActive > 3;
   if ((trapped || inactive) && g.player.hp < g.player.maxHp) {
     g.healingNow = true;
+    g.healAt = g.t; // healing: the viewport glows blue
     g.player.hp = Math.min(g.player.maxHp, g.player.hp + 5 * dt);
     if (Math.random() < dt * 6) {
       g.particles.push({
@@ -5225,6 +5802,7 @@ function update(g, dt, input, emit) {
       if (dist3(e.x, e.y, e.z, g.player.x, g.player.y, g.player.z) < 1.0 &&
           g.player.hp < g.player.maxHp) {
         g.healingNow = true;
+        g.healAt = g.t; // healing: the viewport glows blue
         g.player.hp = Math.min(g.player.maxHp, g.player.hp + 18 * dt);
         if (Math.random() < dt * 10)
           burst(g, g.player.x, g.player.y, g.player.z + 0.5, "#38b6ff", 2, 0.8);
@@ -6012,13 +6590,89 @@ function draw(ctx, g, w, h) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+  // Granted access path: amber dots along the remaining waypoints and a
+  // pulsing bracket on the target wall's top, visible through the maze.
+  if (g.access && !g.over) {
+    const access = g.access;
+    ctx.save();
+    ctx.fillStyle = "rgba(255,176,46,0.85)";
+    ctx.shadowColor = "#ffb02e";
+    ctx.shadowBlur = 6;
+    for (let i = access.idx; i < access.path.length; i++) {
+      const node = access.path[i];
+      const p = project(node.cx + 0.5, node.cy + 0.5);
+      if (!p)
+        continue;
+      const r = clamp(0.06 * focal / p.forward, 2, 7);
+      ctx.beginPath();
+      ctx.arc(p.sx, yAt(node.z + 0.12, p.forward), r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const goal = access.goal;
+    const corners = [
+      [goal.cx, goal.cy], [goal.cx + 1, goal.cy],
+      [goal.cx + 1, goal.cy + 1], [goal.cx, goal.cy + 1]
+    ].map(([x, y]) => {
+      const p = project(x, y);
+      return p ? [p.sx, yAt(goal.z, p.forward)] : null;
+    });
+    if (corners.every((c) => c)) {
+      const pulse = REDUCED_MOTION ? 0.85 : 0.65 + 0.35 * Math.sin(g.t * 5);
+      ctx.strokeStyle = `rgba(255,176,46,${pulse})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      corners.forEach(([x, y], i) => {
+        if (i === 0)
+          ctx.moveTo(x, y);
+        else
+          ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      const center = project(goal.cx + 0.5, goal.cy + 0.5);
+      if (center) {
+        ctx.beginPath();
+        ctx.moveTo(center.sx, yAt(goal.z, center.forward));
+        ctx.lineTo(center.sx, yAt(goal.z + 1.6, center.forward));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
   const edge = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.42, w / 2, h / 2, Math.max(w, h) * 0.72);
   edge.addColorStop(0, "rgba(0,0,0,0)");
   edge.addColorStop(1, g.stance === "friend" ? "rgba(57,255,122,0.16)" : "rgba(255,59,78,0.20)");
   ctx.fillStyle = edge;
   ctx.fillRect(0, 0, w, h);
-  if (g.t - g.player.flashAt < 0.25) {
-    ctx.fillStyle = "rgba(255,59,78,0.16)";
+  // Healing glows blue around the viewport edge, breathing while it
+  // lasts and fading once the healing stops.
+  const healAge = g.t - g.healAt;
+  if (!g.over && healAge < 0.9) {
+    const fade = g.healingNow ? 1 : 1 - healAge / 0.9;
+    const pulse = REDUCED_MOTION ? 0.85 : 0.75 + 0.25 * Math.sin(g.t * 6);
+    const intensity = fade * pulse;
+    const glow = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.72);
+    glow.addColorStop(0, "rgba(56,182,255,0)");
+    glow.addColorStop(0.72, `rgba(56,182,255,${0.16 * intensity})`);
+    glow.addColorStop(1, `rgba(56,182,255,${0.52 * intensity})`);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = `rgba(56,182,255,${0.07 * intensity})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+  // Damage flashes the viewport red on impact, harder for harder hits,
+  // decaying over half a second.
+  const damageAge = g.t - g.damageAt;
+  if (damageAge < 0.5) {
+    const intensity = clamp(g.damageAmt / 32, 0.3, 1) *
+      (1 - damageAge / 0.5) * (REDUCED_MOTION ? 0.65 : 1);
+    ctx.fillStyle = `rgba(255,30,45,${0.2 * intensity})`;
+    ctx.fillRect(0, 0, w, h);
+    const flash = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.24, w / 2, h / 2, Math.max(w, h) * 0.72);
+    flash.addColorStop(0, "rgba(255,30,45,0)");
+    flash.addColorStop(0.68, `rgba(255,30,45,${0.28 * intensity})`);
+    flash.addColorStop(1, `rgba(220,0,25,${0.62 * intensity})`);
+    ctx.fillStyle = flash;
     ctx.fillRect(0, 0, w, h);
   }
   if (g.t < g.trappedUntil) {
@@ -6046,6 +6700,13 @@ function draw(ctx, g, w, h) {
       ctx.fillStyle = "rgba(57,255,122,0.16)";
       ctx.fillRect(mapX + wall.x * cell + 0.5, mapY + wall.y * cell + 0.5, cell - 1, cell - 1);
     }
+  }
+  if (g.access) {
+    // The wall being accessed, marked on the minimap whatever its level.
+    ctx.strokeStyle = "rgba(255,176,46,0.95)";
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(mapX + g.access.goal.cx * cell + 0.5,
+      mapY + g.access.goal.cy * cell + 0.5, cell - 1, cell - 1);
   }
   for (const e of g.ents) {
     if (!e.alive)
@@ -6217,7 +6878,7 @@ function welcomeMessages(g) {
   const me = IDENTITIES[g.gender];
   const other = IDENTITIES[otherGender(g.gender)];
   return [
-    { from: "matrix", text: `${me.name} ${me.symbol} enters the 24×24×24 cube, ${other.name} ${other.symbol} at ${me.pronoun === "she" ? "her" : "his"} side. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Auto-approach and auto-aim engage the nearest visible enemy in fire range unless you take over. The minimap shows your level. A quarter of the cube is wall; 5% of it changes every 12 seconds.`, kind: "system" },
+    { from: "matrix", text: `${me.name} ${me.symbol} enters the 24×24×24 cube, ${other.name} ${other.symbol} at ${me.pronoun === "she" ? "her" : "his"} side. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Tap a wall to access it: a path of movement and jumps onto its top, "Access granted" or "Access denied", overriding auto-approach and auto-aim. Damage flashes red, healing glows blue. The minimap shows your level. A quarter of the cube is wall; 5% of it changes every 12 seconds.`, kind: "system" },
     { from: other.name, text: `battle first, ${me.name} — i follow when no enemy is in range. the ♀️♂️❔ switch swaps us, but switching kills you first`, kind: "bot" },
     { from: "Perun", text: `${me.name}. ally me or challenge me — your call`, kind: "bot" },
     { from: "Triglav", text: "seven violet ones, and they reappear. plasma hits twice as hard as fire. good luck", kind: "bot" }
@@ -6418,6 +7079,14 @@ function botReply(text, playerName) {
       "  and aims at the **nearest visible enemy within fire range** — violet",
       "  enemies only, **never a bot you challenged**. Your own controls",
       "  **override** both.",
+      "- **Tap a wall to access it:** tapping (or clicking) a wall is an",
+      "  exploration action. Your character finds a **path of movement and",
+      "  jumps** onto its top — **\"Access granted\"** if a path exists, and",
+      "  the auto path **overrides auto-approach and auto-aim** until you",
+      "  arrive; **\"Access denied\"** if no path reaches it. Your own",
+      "  movement, jump or crouch cancels the path.",
+      "- **Damage flashes the viewport red** on impact; **healing glows",
+      "  blue**.",
       "- **Autofire:** there is no fire button. The shot happens by itself the",
       "  moment your crosshair is on an enemy within range. Neutral bots and",
       "  allies are never autofired; challenge a bot first for a duel.",
@@ -6579,12 +7248,16 @@ function botReply(text, playerName) {
   joyEl.addEventListener("pointerup", endJoy);
   joyEl.addEventListener("pointercancel", endJoy);
 
-  // Drag on the view to look around. No tap-to-fire: autofire aims.
+  // Drag on the view to look around. A tap (or click) on a wall accesses
+  // it: the character auto-paths onto its top — "Access granted" if a
+  // path of movement and jumps exists, "Access denied" if not. The auto
+  // path overrides auto-approach and auto-aim; your own movement, jump
+  // or crouch overrides the path. No tap-to-fire: autofire aims.
   var look = null;
   canvas.addEventListener("pointerdown", function (ev) {
     if (game.over) { trySkipDeath(); return; }
     canvas.setPointerCapture(ev.pointerId);
-    look = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: 0, start: performance.now() };
+    look = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: 0, start: performance.now(), button: ev.button };
   });
   canvas.addEventListener("pointermove", function (ev) {
     if (game.over || !look || look.id !== ev.pointerId) return;
@@ -6601,7 +7274,19 @@ function botReply(text, playerName) {
     }
   });
   canvas.addEventListener("pointerup", function (ev) {
-    if (look && look.id === ev.pointerId) look = null;
+    if (!look || look.id !== ev.pointerId) return;
+    var wasTap = look.moved <= 10 && performance.now() - look.start <= 600 &&
+      (look.button === 0 || look.button === undefined);
+    look = null;
+    if (!wasTap || game.over) return;
+    var rect = canvas.getBoundingClientRect();
+    var sx = ev.clientX - rect.left;
+    var sy = ev.clientY - rect.top;
+    // Taps on the minimap are not wall taps.
+    var mapW = clamp(rect.width * 0.26, 78, 122);
+    if (sx >= rect.width - mapW - 8 && sy <= mapW + 22) return;
+    requestAccess(game, sx, sy, rect.width, rect.height, emit);
+    updateHud();
   });
   canvas.addEventListener("pointercancel", function () { look = null; });
   canvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
@@ -6698,14 +7383,28 @@ function botReply(text, playerName) {
     var inactive = game.t - game.lastActive > 3;
     var lock = game.over ? null : aimedFoe(game);
     var auto = game.over ? null : autoTarget(game);
+    var accessMsg = !game.over && game.accessMsg && game.t < game.accessMsg.until
+      ? game.accessMsg : null;
     var status = game.over ? "" : trapped
       ? "CUBE TRAP · +5%/s · " + Math.ceil(game.trappedUntil - game.t) + "s"
+      : accessMsg ? accessMsg.text
+      : game.access ? "◎ ACCESS · LV " + (game.access.goal.cz + 1) + " WALL · TAP WALL TO REDIRECT"
       : lock ? "◉ LOCK " + lock.name + (game.ammo > 0 ? " · AUTOFIRE" : " · NO FIREBALLS")
       : auto ? "◎ AUTO " + auto.name + " · LV " + levelOf(auto)
       : inactive && game.player.hp < 100 ? "RESTING · +5%/s" : "";
     var pill = $("statusPill");
     pill.hidden = !status;
     pill.textContent = status;
+    if (accessMsg && !accessMsg.granted) {
+      pill.style.borderColor = "rgba(255,59,78,0.85)";
+      pill.style.color = "#ff8b96";
+    } else if (accessMsg || game.access) {
+      pill.style.borderColor = "rgba(255,176,46,0.85)";
+      pill.style.color = "#ffd28a";
+    } else {
+      pill.style.borderColor = "";
+      pill.style.color = "";
+    }
     var target = nearestTargetable(game);
     $("spellTarget").textContent = target ? "spell target: " + target.name : "no one in spell range";
   }

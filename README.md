@@ -88,6 +88,12 @@ insists, 23 December 2026:
   between Ruevit and Živa; the other follows as a companion bot. Upon switch,
   the player dies and the game restarts with a change of gender, remembered
   locally in browser data.
+- **24 December 2026 — access.** Damage flashes the viewport red on impact,
+  healing glows it blue. Tapping or clicking a wall makes the player's
+  character automatically access it — a path of movement and jumps onto its
+  top if possible — replacing tap-to-aim with exploration. "Access granted"
+  if the path is possible, "Access denied" if not; the auto-path overrides
+  auto-approach and auto-aim.
 - **24 December 2026 — density and reload.** Fireballs reload one per second
   (was one per five) by the designer's decree. The labyrinth always holds
   exactly 25% of its possible walls — 3,456 of 13,824 positions — and every
