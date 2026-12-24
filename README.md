@@ -88,6 +88,10 @@ insists, 23 December 2026:
   between Ruevit and Živa; the other follows as a companion bot. Upon switch,
   the player dies and the game restarts with a change of gender, remembered
   locally in browser data.
+- **24 December 2026 — density and reload.** Fireballs reload one per second
+  (was one per five) by the designer's decree. The labyrinth always holds
+  exactly 25% of its possible walls — 3,456 of 13,824 positions — and every
+  12 seconds 5% of the labyrinth changes randomly, keeping the 25% exact.
 - **24 December 2026 — the cube.** The labyrinth is a 24×24×24 cube; the
   minimap shows the player's level. Walls are more numerous and sometimes a
   wall randomly moves across 1 to 4 wall lengths, carrying any rider. All

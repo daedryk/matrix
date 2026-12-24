@@ -284,7 +284,7 @@
           <span id="scoreText">SCORE 0</span>
           <span id="killsText">KILLS 0</span>
           <span id="timeText">0:00</span>
-          <span id="shiftText">WALL SHIFT 10s</span>
+          <span id="shiftText">WALLS 25% · SHIFT 12s</span>
           <span id="levelText">LEVEL 1/24</span>
           <span id="companionText"></span>
           <span id="bestText" hidden></span>
@@ -318,9 +318,9 @@
                 <li><b>Auto-approach &amp; auto-aim:</b> left to yourself, your character automatically <b>approaches</b> and <b>aims at</b> the <b>nearest visible enemy within fire range</b> (4 wall lengths) — violet enemies only, <b>never a bot you challenged</b>. Your own controls <b>override</b> them: touch the joystick and you walk where you please; turn the view and the aim is yours again.</li>
                 <li><b>Autofire:</b> there is no fire button. The shot happens by itself the moment your crosshair is on an <b>enemy</b> (violet ones, or anyone you challenged) within range — the crosshair turns amber on lock. Neutral bots and allies are never autofired; challenge a bot first if you want a duel.</li>
                 <li>A <b>fireball dissipates across 4 wall lengths</b>: up to <b>16 damage</b> point-blank, fading gradually to nothing at 4 walls — you can watch it shrink and dim as it flies. Get close for real damage.</li>
-                <li><b>Walls</b> are living Mandelbrot fractals, and there are <b>far more of them</b> now — scattered blocks, staircases and sky platforms across all 24 levels. Each lives <b>60 seconds</b>; every <b>10 seconds</b> a wall appears, dissolves, or <b>slides across 1 to 4 wall lengths</b> (ride it, if you are standing on it). A wall blinks as its life runs out. The <b>minimap</b> (top right) shows <b>your level</b> — its walls, the characters on it, and your facing.</li>
+                <li><b>Walls</b> are living Mandelbrot fractals, and they always fill exactly <b>25% of the labyrinth</b> — <b>3,456</b> of the 13,824 possible wall positions in the 24×24×24 cube. Every <b>12 seconds, 5% of the labyrinth changes randomly</b>: 346 walls dissolve and 346 rise elsewhere (692 cells), so the quarter-density never drifts. Sometimes a wall also <b>slides across 1 to 4 wall lengths</b> (ride it, if you are standing on it). The <b>minimap</b> (top right) shows <b>your level</b> — its walls, the characters on it, and your facing.</li>
                 <li>Rarely, the walls seal you in a <b>healing cube</b> — it heals you <b>+5% per second</b>. Standing inactive heals the same way. Do not count on the cube; it comes far less often than it used to.</li>
-                <li>You carry <b>12 fireballs</b>; one regenerates every <b>5 seconds</b> while you are not shooting.</li>
+                <li>You carry <b>12 fireballs</b>; one reloads every <b>1 second</b> while you are not shooting.</li>
                 <li><b>7 violet enemies</b> hunt everyone and <b>reappear</b> a few seconds after dissolving. Their <b>plasma does 32 damage — twice a fireball's peak</b> — so death is very possible now. <b>Blue healers</b> heal you on contact.</li>
                 <li><b>12 bots</b> roam the labyrinth, named for Slavic deities: Perun, Veles, Svarog, Dažbog, Stribog, Simargl, Mokoš, Lada, Morana, Jarilo, Svetovid and Triglav. They fight the violet ones on their own — ally or challenge them as you please. Your companion (Živa or Ruevit) makes thirteen bots in all.</li>
                 <li><b>Ally spell</b> (Q) makes the nearest character (amber brackets) your friend — your hands and screen edge glow <span style="color:#39ff7a">green</span>. <b>Challenge spell</b> (E) makes them your enemy — you burn <span style="color:#ff3b4e">red</span>. Allies fight for you; challenged healers turn hostile.</li>
@@ -394,11 +394,18 @@ const WALL_HEIGHT = 1; // one level
 const CHAR_HEIGHT = 0.92; // standing height, in wall heights
 const GRAVITY = 12;
 const JUMP_VEL = Math.sqrt(2 * GRAVITY * 1.5 * WALL_HEIGHT) * 1.02; // apex: 1.5 wall heights
-const WALL_TARGET = 155; // walls are far more numerous in the cube
-const WALL_LIFE = 60;
-const SHIFT_EVERY = 10;
+// Always exactly 25% of the possible wall positions are walls:
+// 24*24*24 = 13,824 positions, a quarter of them = 3,456 wall blocks.
+// Every 12 seconds 5% of the labyrinth changes randomly: as many walls
+// dissolve as rise elsewhere (346 each way, 692 cells), so the count
+// never drifts from that quarter.
+const POSSIBLE_WALLS = COLS * ROWS * LEVELS;
+const WALL_TARGET = POSSIBLE_WALLS / 4;
+const WALL_CHANGE = Math.round(POSSIBLE_WALLS * 0.05 / 2); // each way
+const SHIFT_EVERY = 12;
 const CUBE_TIME = 12;
 const MAX_AMMO = 12;
+const FIREBALL_RELOAD = 1; // one fireball back every second, not shooting
 const FIREBALL_RANGE = 4; // wall lengths: a fireball dissipates across 4 tiles
 const FIREBALL_DAMAGE = 16; // peak, point-blank; fades linearly to 0 at FIREBALL_RANGE
 const PLASMA_DAMAGE = FIREBALL_DAMAGE * 2; // plasma hits twice as hard as a fireball
@@ -682,8 +689,8 @@ function wallsNear(g, x, y) {
         out.push(...list);
     }
   }
-  for (const w of g.walls) {
-    if (w.moving && Math.abs(w.x + 0.5 - x) < 1.6 && Math.abs(w.y + 0.5 - y) < 1.6)
+  for (const w of g.movingWalls) {
+    if (Math.abs(w.x + 0.5 - x) < 1.6 && Math.abs(w.y + 0.5 - y) < 1.6)
       out.push(w);
   }
   return out;
@@ -704,9 +711,7 @@ function supportAt(g, x, y, maxTop) {
         best = { z: top, wall: w };
     }
   }
-  for (const w of g.walls) {
-    if (!w.moving)
-      continue;
+  for (const w of g.movingWalls) {
     const top = w.cz + 1;
     if (top <= maxTop + 0.001 && top > best.z &&
         x >= w.x && x <= w.x + 1 && y >= w.y && y <= w.y + 1)
@@ -734,8 +739,8 @@ function circleHitsWall(g, x, y, r, e) {
 function pointInWall(g, x, y, z) {
   if (wallInCell(g, Math.floor(x), Math.floor(y), Math.floor(z)))
     return true;
-  for (const w of g.walls) {
-    if (w.moving && x >= w.x && x <= w.x + 1 && y >= w.y && y <= w.y + 1 &&
+  for (const w of g.movingWalls) {
+    if (x >= w.x && x <= w.x + 1 && y >= w.y && y <= w.y + 1 &&
         z >= w.cz && z <= w.cz + 1)
       return true;
   }
@@ -876,7 +881,12 @@ function freeCell(g, minPlayerDist = 0, elevated = false) {
   for (let i = 0;i < 200; i++) {
     let x, y, z;
     if (elevated && g.walls.length > 0) {
-      const w = pick(g.walls.filter((v) => !v.cube && !v.moving && v.cz <= 7));
+      let w = null;
+      for (let tries = 0;tries < 24 && !w; tries++) {
+        const cand = pick(g.walls);
+        if (cand && !cand.cube && !cand.moving && cand.cz <= 7)
+          w = cand;
+      }
       if (!w)
         continue;
       x = w.cx + 0.5;
@@ -4454,22 +4464,26 @@ function makeEnt(kind, name, x, y, hp, relation) {
     gender: null
   };
 }
-function placeWall(g, cx, cy, cz, cube = false, age = 0) {
-  if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS || cz < 0 || cz > LEVELS - 2)
+function placeWall(g, cx, cy, cz, cube = false, age = 0, deferIndex = false) {
+  if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS || cz < 0 || cz >= LEVELS)
     return null;
-  if (wallInCell(g, cx, cy, cz))
+  if (!deferIndex && wallInCell(g, cx, cy, cz))
     return null;
   const w = {
     cx, cy, cz,
     x: cx, y: cy,
     born: g.t - age,
-    expires: g.t + WALL_LIFE - age,
+    // Labyrinth walls never expire by themselves — only the healing
+    // cube's walls do (trapInCube sets their expiry). The wall count
+    // is governed solely by the 12-second change.
+    expires: 1 / 0,
     tile: Math.floor(rand(0, TILE_CENTERS.length)),
     cube,
     moving: null
   };
   g.walls.push(w);
-  rebuildWallIndex(g);
+  if (!deferIndex)
+    rebuildWallIndex(g);
   return w;
 }
 // A wall may not materialise inside a character's body.
@@ -4503,6 +4517,7 @@ function resetGame(genderPref) {
     player,
     ents: [],
     walls: [],
+    movingWalls: [],
     wallColumns: new Map(),
     wallCells: new Set(),
     projs: [],
@@ -4521,6 +4536,7 @@ function resetGame(genderPref) {
     nextShiftAt: SHIFT_EVERY,
     nextCubeAt: CUBE_FIRST_AT,
     trappedUntil: 0,
+    cubeCells: null,
     stance: "friend",
     gender,
     genderPref: genderPref || "male",
@@ -4560,62 +4576,30 @@ function resetGame(genderPref) {
     makeEnt("enemy", "Void-6", COLS - 8.5, 4.5, 60, "foe"),
     makeEnt("enemy", "Void-7", COLS / 2, ROWS - 4.5, 60, "foe")
   ];
-  // Walls, far more numerous in the cube: scattered ground blocks,
-  // staircases climbing level by level, platforms and sky blocks.
-  const age = () => rand(0, WALL_LIFE - 8);
-  const clearOfSpawn = (cx, cy, cz) =>
-    !(cz <= 1 && cx >= 10 && cx <= 14 && cy >= 10 && cy <= 14);
-  for (let i = 0;i < 220 && g.walls.length < 52; i++) {
-    const cx = Math.floor(rand(0, COLS));
-    const cy = Math.floor(rand(0, ROWS));
-    if (clearOfSpawn(cx, cy, 0) && wallSpotClear(g, cx, cy, 0))
-      placeWall(g, cx, cy, 0, false, age());
+  // Walls: exactly 25% of the 13,824 possible positions, chosen at
+  // random across the whole cube — a quarter of every level, on
+  // average. Only the spawn clearing and the cells characters stand
+  // in are kept empty; the count is exact regardless.
+  const cells = Array.from({ length: POSSIBLE_WALLS }, (_, i) => i);
+  for (let i = cells.length - 1;i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = cells[i];
+    cells[i] = cells[j];
+    cells[j] = tmp;
   }
-  for (let tower = 0;tower < 9; tower++) {
-    let cx = Math.floor(rand(1, COLS - 1));
-    let cy = Math.floor(rand(1, ROWS - 1));
-    let dir = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]);
-    const steps = Math.floor(rand(6, 15));
-    for (let step = 0;step < steps; step++) {
-      if (clearOfSpawn(cx, cy, step) && wallSpotClear(g, cx, cy, step))
-        placeWall(g, cx, cy, step, false, age());
-      if (Math.random() < 0.3)
-        dir = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]);
-      cx = clamp(cx + dir[0], 0, COLS - 1);
-      cy = clamp(cy + dir[1], 0, ROWS - 1);
-    }
+  for (const idx of cells) {
+    if (g.walls.length >= WALL_TARGET)
+      break;
+    const cz = Math.floor(idx / (COLS * ROWS));
+    const cy = Math.floor(idx / COLS) % ROWS;
+    const cx = idx % COLS;
+    if (cz <= 1 && cx >= 11 && cx <= 13 && cy >= 11 && cy <= 13)
+      continue; // spawn clearing around the player and companion
+    if (!wallSpotClear(g, cx, cy, cz))
+      continue;
+    placeWall(g, cx, cy, cz, false, 1, true); // age 1: already solid
   }
-  // Sky platforms high in the cube, before the general fill.
-  let sky = 0;
-  for (let i = 0;i < 160 && sky < 12; i++) {
-    const cx = Math.floor(rand(0, COLS));
-    const cy = Math.floor(rand(0, ROWS));
-    const cz = Math.floor(rand(9, 22));
-    if (wallSpotClear(g, cx, cy, cz) && placeWall(g, cx, cy, cz, false, age()))
-      sky++;
-  }
-  for (let i = 0;i < 400 && g.walls.length < WALL_TARGET; i++) {
-    const base = pick(g.walls);
-    const roll = Math.random();
-    let cx, cy, cz;
-    if (base && roll < 0.55) {
-      // Extend a structure: beside a wall, or one level up from it.
-      const dir = pick([[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]);
-      cx = base.cx + dir[0];
-      cy = base.cy + dir[1];
-      cz = base.cz + (dir[0] === 0 && dir[1] === 0 ? 1 : pick([-1, 0, 0, 1]));
-    } else if (roll < 0.85) {
-      cx = Math.floor(rand(0, COLS));
-      cy = Math.floor(rand(0, ROWS));
-      cz = Math.floor(Math.pow(Math.random(), 1.6) * 10); // low levels, mostly
-    } else {
-      cx = Math.floor(rand(0, COLS));
-      cy = Math.floor(rand(0, ROWS));
-      cz = Math.floor(rand(10, 22)); // sky blocks
-    }
-    if (clearOfSpawn(cx, cy, cz) && wallSpotClear(g, cx, cy, cz))
-      placeWall(g, cx, cy, cz, false, age());
-  }
+  rebuildWallIndex(g);
   // Some characters begin the run up in the cube, on wall tops.
   const elevated = g.ents.filter((e) => !e.companion &&
     (e.kind === "enemy" || e.name === "Perun" || e.name === "Morana" ||
@@ -4630,43 +4614,95 @@ function resetGame(genderPref) {
   }
   return g;
 }
-function addWall(g, emit, announce = true) {
-  for (let i = 0;i < 60; i++) {
-    const roll = Math.random();
-    let cx, cy, cz;
-    const base = g.walls.length ? pick(g.walls.filter((w) => !w.cube && !w.moving)) : null;
-    if (base && roll < 0.5) {
-      const dir = pick([[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]);
-      cx = base.cx + dir[0];
-      cy = base.cy + dir[1];
-      cz = base.cz + (dir[0] === 0 && dir[1] === 0 ? 1 : pick([-1, 0, 0, 1]));
-    } else if (roll < 0.85) {
-      cx = Math.floor(rand(0, COLS));
-      cy = Math.floor(rand(0, ROWS));
-      cz = Math.floor(Math.pow(Math.random(), 1.6) * 10);
-    } else {
-      cx = Math.floor(rand(0, COLS));
-      cy = Math.floor(rand(0, ROWS));
-      cz = Math.floor(rand(10, 22));
-    }
-    if (cz === 0 && dist(cx + 0.5, cy + 0.5, g.player.x, g.player.y) < 1.6 &&
-        g.player.z < 1)
+const cellKey = (cx, cy, cz) => cx + cy * COLS + cz * COLS * ROWS;
+// A cell a sliding wall currently overlaps, or is sliding into, is not
+// free for a new wall.
+function movingBlocksCell(g, cx, cy, cz) {
+  for (const w of g.movingWalls) {
+    if (w.cz !== cz)
       continue;
-    if (!wallSpotClear(g, cx, cy, cz))
-      continue;
-    const w = placeWall(g, cx, cy, cz);
-    if (!w)
-      continue;
-    burst(g, cx + 0.5, cy + 0.5, cz + 0.5, "#39ff7a", 8, 1.4);
-    if (announce)
-      emit("matrix", "A fractal wall rises somewhere in the cube.", "system");
-    return true;
+    if (cx >= Math.floor(w.x) && cx <= Math.floor(w.x + 0.999) &&
+        cy >= Math.floor(w.y) && cy <= Math.floor(w.y + 0.999))
+      return true;
+    if (cx === w.moving.toX && cy === w.moving.toY)
+      return true;
   }
   return false;
 }
+// Rise `count` walls in uniformly random empty positions (never inside
+// a character, never in an avoided cell). Returns how many rose.
+function addRandomWalls(g, count, avoid = null) {
+  let added = 0;
+  let bursts = 0;
+  for (let tries = 0;tries < count * 40 && added < count; tries++) {
+    const cx = Math.floor(rand(0, COLS));
+    const cy = Math.floor(rand(0, ROWS));
+    const cz = Math.floor(rand(0, LEVELS));
+    if (wallInCell(g, cx, cy, cz))
+      continue;
+    if (avoid && avoid.has(cellKey(cx, cy, cz)))
+      continue;
+    if (movingBlocksCell(g, cx, cy, cz))
+      continue;
+    if (!wallSpotClear(g, cx, cy, cz))
+      continue;
+    const w = placeWall(g, cx, cy, cz, false, 0, true);
+    if (!w)
+      continue;
+    // The deferred index does not know this wall yet; mark its cell so
+    // the next pick cannot choose it again.
+    g.wallCells.add(cellKey(cx, cy, cz));
+    added++;
+    if (bursts < 24 && dist3(cx + 0.5, cy + 0.5, cz + 0.5,
+        g.player.x, g.player.y, g.player.z) < 7) {
+      burst(g, cx + 0.5, cy + 0.5, cz + 0.5, "#39ff7a", 6, 1.4);
+      bursts++;
+    }
+  }
+  if (added > 0)
+    rebuildWallIndex(g);
+  return added;
+}
+// Dissolve `count` randomly chosen labyrinth walls (never cube walls,
+// never a sliding wall). Returns the dissolved walls.
+function removeRandomWalls(g, count) {
+  const normal = g.walls.filter((w) => !w.cube && !w.moving);
+  const n = Math.min(count, normal.length);
+  for (let i = 0;i < n; i++) {
+    const j = i + Math.floor(Math.random() * (normal.length - i));
+    const tmp = normal[i];
+    normal[i] = normal[j];
+    normal[j] = tmp;
+  }
+  const gone = normal.slice(0, n);
+  if (gone.length > 0) {
+    const goneSet = new Set(gone);
+    g.walls = g.walls.filter((w) => !goneSet.has(w));
+    rebuildWallIndex(g);
+    let bursts = 0;
+    for (const w of gone) {
+      if (bursts < 24 && dist3(w.cx + 0.5, w.cy + 0.5, w.cz + 0.5,
+          g.player.x, g.player.y, g.player.z) < 7) {
+        burst(g, w.cx + 0.5, w.cy + 0.5, w.cz + 0.5, "#7fae8f", 6, 1.6);
+        bursts++;
+      }
+    }
+  }
+  return gone;
+}
+// The invariant: always exactly 25% of possible walls. The healing
+// cube's walls count toward the quarter, so forming or dissolving the
+// cube is balanced by walls dissolving or rising elsewhere.
+function balanceWalls(g, avoid = null) {
+  const diff = WALL_TARGET - g.walls.length;
+  if (diff > 0)
+    addRandomWalls(g, diff, avoid);
+  else if (diff < 0)
+    removeRandomWalls(g, -diff);
+}
 // Sometimes a wall randomly moves: it slides 1 to 4 wall lengths across
 // its own level, carrying whoever stands on it.
-function startWallMove(g, emit) {
+function startWallMove(g, emit, announce = true) {
   const normal = g.walls.filter((w) => !w.cube && !w.moving);
   for (let attempt = 0;attempt < 40 && normal.length > 0; attempt++) {
     const w = pick(normal);
@@ -4696,17 +4732,18 @@ function startWallMove(g, emit) {
       toX: w.cx + dir[0] * len, toY: w.cy + dir[1] * len,
       t: 0, dur: 0.45 * len, len
     };
-    w.expires = Math.max(w.expires, g.t + w.moving.dur + 5);
+    g.movingWalls.push(w);
     rebuildWallIndex(g);
-    emit("matrix",
-      `A wall slides ${len} wall length${len > 1 ? "s" : ""} across level ${w.cz + 1}.`,
-      "system");
-    return true;
+    if (announce)
+      emit("matrix",
+        `A wall slides ${len} wall length${len > 1 ? "s" : ""} across level ${w.cz + 1}.`,
+        "system");
+    return len;
   }
-  return false;
+  return 0;
 }
 function updateMovingWalls(g, dt) {
-  for (const w of g.walls) {
+  for (const w of [...g.movingWalls]) {
     if (!w.moving)
       continue;
     const m = w.moving;
@@ -4731,43 +4768,30 @@ function updateMovingWalls(g, dt) {
       w.x = w.cx;
       w.y = w.cy;
       w.moving = null;
+      g.movingWalls = g.movingWalls.filter((x) => x !== w);
       rebuildWallIndex(g);
       burst(g, w.cx + 0.5, w.cy + 0.5, w.cz + 0.5, "#39ff7a", 6, 1.1);
     }
   }
 }
 function shiftWalls(g, emit) {
-  const normal = g.walls.filter((w) => !w.cube);
-  if (normal.length < WALL_TARGET - 20) {
-    addWall(g, emit);
-    return;
-  }
-  if (normal.length > WALL_TARGET + 30) {
-    const w = pick(normal.filter((v) => !v.moving));
-    if (w) {
-      g.walls = g.walls.filter((x) => x !== w);
-      rebuildWallIndex(g);
-      burst(g, w.cx + 0.5, w.cy + 0.5, w.cz + 0.5, "#7fae8f", 10, 1.6);
-      emit("matrix", "A wall dissolves back into the code.", "system");
-    }
-    return;
-  }
-  const roll = Math.random();
-  if (roll < 0.38) {
-    if (startWallMove(g, emit))
-      return;
-  }
-  if (roll < 0.69) {
-    addWall(g, emit);
-  } else {
-    const w = pick(normal.filter((v) => !v.moving));
-    if (w) {
-      g.walls = g.walls.filter((x) => x !== w);
-      rebuildWallIndex(g);
-      burst(g, w.cx + 0.5, w.cy + 0.5, w.cz + 0.5, "#7fae8f", 10, 1.6);
-      emit("matrix", "A wall dissolves back into the code.", "system");
-    }
-  }
+  // 5% of the labyrinth changes randomly: WALL_CHANGE walls dissolve
+  // and the same number rise in other random positions — never back
+  // into a just-vacated cell — so exactly 25% of possible walls stand
+  // before, during and after the change.
+  const gone = removeRandomWalls(g, WALL_CHANGE);
+  const avoid = new Set(gone.map((w) => cellKey(w.cx, w.cy, w.cz)));
+  if (g.cubeCells)
+    for (const key of g.cubeCells)
+      avoid.add(key);
+  addRandomWalls(g, gone.length, avoid);
+  balanceWalls(g, avoid);
+  // Sometimes, as before, one wall also slides 1 to 4 wall lengths.
+  const slid = Math.random() < 0.38 ? startWallMove(g, emit, false) : 0;
+  emit("matrix",
+    "The labyrinth changes: 5% reshuffled, still 25% walls." +
+    (slid ? ` One wall slides ${slid} wall length${slid > 1 ? "s" : ""}.` : ""),
+    "system");
 }
 function trapInCube(g, emit) {
   const pcx = clamp(Math.floor(g.player.x), 1, COLS - 2);
@@ -4776,22 +4800,29 @@ function trapInCube(g, emit) {
   g.player.x = clamp(g.player.x, pcx + 0.35, pcx + 0.65);
   g.player.y = clamp(g.player.y, pcy + 0.35, pcy + 0.65);
   // Two levels high: a 1.5-height jump cannot clear the healing cube.
+  const ring = new Set();
+  for (let level = 0;level < 2; level++)
+    for (let dy = -1;dy <= 1; dy++)
+      for (let dx = -1;dx <= 1; dx++)
+        ring.add(cellKey(pcx + dx, pcy + dy, pcz + level));
+  g.walls = g.walls.filter((w) => w.moving || !ring.has(cellKey(w.cx, w.cy, w.cz)));
+  rebuildWallIndex(g);
   for (let level = 0;level < 2; level++) {
     for (let dy = -1;dy <= 1; dy++) {
       for (let dx = -1;dx <= 1; dx++) {
         if (dx === 0 && dy === 0)
           continue;
-        const cx = pcx + dx;
-        const cy = pcy + dy;
-        const cz = pcz + level;
-        g.walls = g.walls.filter((w) => w.moving || !(w.cx === cx && w.cy === cy && w.cz === cz));
-        rebuildWallIndex(g);
-        const w = placeWall(g, cx, cy, cz, true);
-        if (w)
+        const w = placeWall(g, pcx + dx, pcy + dy, pcz + level, true, 0, true);
+        if (w) {
           w.expires = g.t + CUBE_TIME;
+          g.wallCells.add(cellKey(w.cx, w.cy, w.cz));
+        }
       }
     }
   }
+  rebuildWallIndex(g);
+  g.cubeCells = ring;
+  balanceWalls(g, ring); // cube walls count toward the 25%
   g.trappedUntil = g.t + CUBE_TIME;
   burst(g, g.player.x, g.player.y, g.player.z + 0.5, "#38b6ff", 22, 2.6);
   emit("matrix", "The walls seal you into a cube. It regenerates you: +5% health per second.", "system");
@@ -4930,7 +4961,7 @@ function playerAutofire(g) {
   g.ammo -= 1;
   g.lastShot = g.t;
   g.lastActive = g.t;
-  g.regenAt = g.t + 5;
+  g.regenAt = g.t + FIREBALL_RELOAD;
   shoot(g, g.player, target.x, target.y, chestZ(target), "fire", "foes", FIREBALL_DAMAGE, 6.5);
 }
 const BOT_AMBIENT = [
@@ -4944,6 +4975,7 @@ const BOT_AMBIENT = [
   "ally me and i'll watch your back, challenge me and… try",
   "mandelbrot walls, green ghosts, violet rain. home",
   "next wall shift soon, keep moving",
+  "a quarter of the cube is wall, always. five percent changes every twelve seconds",
   "jumped onto a wall, saw level twelve. the cube is tall, monk",
   "crouch mid-jump. fold like a monk, land like a cat",
   "that wall just slid three lengths with me on it. free ride",
@@ -5045,13 +5077,14 @@ function update(g, dt, input, emit) {
     list[idx] = makeTile(idx, g.t * 0.35);
     g.tileCursor += 1;
   }
-  const before = g.walls.length;
-  g.walls = g.walls.filter((w) => w.moving || w.expires > g.t);
-  if (g.walls.length !== before)
+  if (g.trappedUntil > 0 && g.t >= g.trappedUntil) {
+    // The healing cube dissolves; walls rise elsewhere so the
+    // labyrinth is back to exactly 25% in the same instant.
+    g.walls = g.walls.filter((w) => !w.cube);
+    g.trappedUntil = 0;
+    g.cubeCells = null;
     rebuildWallIndex(g);
-  if (g.walls.length < before && g.t >= g.trappedUntil && g.trappedUntil > 0) {
-    if (!g.walls.some((w) => w.cube))
-      g.trappedUntil = 0;
+    balanceWalls(g);
   }
   updateMovingWalls(g, dt);
   if (g.t >= g.nextShiftAt) {
@@ -5128,7 +5161,7 @@ function update(g, dt, input, emit) {
   playerAutofire(g);
   if (g.ammo < MAX_AMMO && g.t >= g.regenAt) {
     g.ammo += 1;
-    g.regenAt = g.ammo < MAX_AMMO ? g.t + 5 : 1 / 0;
+    g.regenAt = g.ammo < MAX_AMMO ? g.t + FIREBALL_RELOAD : 1 / 0;
   }
   const inactive = g.t - g.lastActive > 3;
   if ((trapped || inactive) && g.player.hp < g.player.maxHp) {
@@ -5496,12 +5529,13 @@ function draw(ctx, g, w, h) {
   const cols = Math.ceil(w / colStep);
   const occluders = new Array(cols);
   const yAt = (z, d) => horizon + (ez - z) * focal / Math.max(0.05, d);
-  const movingWalls = g.walls.filter((wall) => wall.moving);
+  const movingWalls = g.movingWalls;
   const drawSlice = (seg, sx, y0, y1) => {
     const top = Math.max(y0, -h);
     const bottom = Math.min(y1, h * 2);
     if (bottom - top < 0.5)
       return;
+    let fogDone = false;
     if (seg.perimeter) {
       ctx.fillStyle = "#06231588";
       ctx.fillRect(sx, top, colStep + 1, bottom - top);
@@ -5527,15 +5561,16 @@ function draw(ctx, g, w, h) {
         ctx.drawImage(tile, seg.texX, v0 * 64, 1, Math.max(1, (v1 - v0) * 64),
           sx, top, colStep + 1, bottom - top);
       }
+      const fogA = clamp(seg.dist / 18, 0, 0.72);
       if (seg.kind === "top") {
         ctx.fillStyle = "rgba(180,255,210,0.14)";
         ctx.fillRect(sx, top, colStep + 1, bottom - top);
-      } else if (seg.kind === "under") {
-        ctx.fillStyle = "rgba(0,0,0,0.42)";
+      } else if (seg.kind === "under" || seg.side === 1) {
+        // Black shading and fog in a single fill.
+        const shade = seg.kind === "under" ? 0.42 : 0.30;
+        ctx.fillStyle = `rgba(2,6,4,${1 - (1 - shade) * (1 - fogA)})`;
         ctx.fillRect(sx, top, colStep + 1, bottom - top);
-      } else if (seg.side === 1) {
-        ctx.fillStyle = "rgba(0,0,0,0.30)";
-        ctx.fillRect(sx, top, colStep + 1, bottom - top);
+        fogDone = true;
       }
       if (seg.cube) {
         ctx.fillStyle = "rgba(56,182,255,0.28)";
@@ -5545,17 +5580,36 @@ function draw(ctx, g, w, h) {
         ctx.fillStyle = seg.cube ? "rgba(120,220,255,0.8)" : "rgba(120,255,170,0.55)";
         ctx.fillRect(sx, top, 1.4, bottom - top);
       }
-      if (seg.kind === "face" && y0 <= seg.top + 1) {
+      if (seg.kind === "face" && y0 <= seg.top + 1 && span > 10 && seg.dist < 12) {
         ctx.fillStyle = seg.cube ? "rgba(120,220,255,0.65)" : "rgba(120,255,170,0.4)";
         ctx.fillRect(sx, Math.max(top, seg.top), colStep + 1,
           Math.max(1.2, span * 0.012));
       }
     }
+    if (!seg.perimeter && fogDone)
+      return;
     const fog = clamp(seg.dist / 18, 0, 0.72);
     if (fog > 0.02) {
       ctx.fillStyle = `rgba(3,8,5,${fog})`;
       ctx.fillRect(sx, top, colStep + 1, bottom - top);
     }
+  };
+  const coverInsert = (union, top, bottom) => {
+    top = Math.max(top, 0);
+    bottom = Math.min(bottom, h);
+    if (bottom <= top)
+      return false;
+    let i = 0;
+    while (i < union.length && union[i][1] < top)
+      i++;
+    let j = i;
+    while (j < union.length && union[j][0] <= bottom) {
+      top = Math.min(top, union[j][0]);
+      bottom = Math.max(bottom, union[j][1]);
+      j++;
+    }
+    union.splice(i, j - i, [top, bottom]);
+    return union.length === 1 && union[0][0] <= 0 && union[0][1] >= h;
   };
   for (let ci = 0;ci < cols; ci++) {
     const sx = ci * colStep;
@@ -5571,6 +5625,8 @@ function draw(ctx, g, w, h) {
     let sideX = rayX < 0 ? (px - mapX) * deltaX : (mapX + 1 - px) * deltaX;
     let sideY = rayY < 0 ? (py - mapY) * deltaY : (mapY + 1 - py) * deltaY;
     const segs = [];
+    const union = [];
+    let fullCover = false;
     let tEnter = 0;
     let side = 0;
     for (let guard = 0;guard < 80; guard++) {
@@ -5584,9 +5640,8 @@ function draw(ctx, g, w, h) {
             wallX = 1 - wallX;
           for (const wall of cellWalls) {
             const age = g.t - wall.born;
-            const remain = wall.expires - g.t;
-            let alpha = clamp(age / 0.8, 0, 1);
-            if (remain < 5)
+            let alpha = age >= 0.45 ? 1 : clamp(age / 0.45, 0, 1);
+            if (wall.cube && wall.expires - g.t < 5)
               alpha *= 0.45 + 0.55 * Math.abs(Math.sin(g.t * 4));
             const base = {
               dist: tEnter, side, wallX,
@@ -5594,22 +5649,37 @@ function draw(ctx, g, w, h) {
               tile: wall.tile, cube: wall.cube, alpha
             };
             if (tEnter > 0.08) {
-              segs.push({ ...base, kind: "face",
-                top: yAt(wall.cz + 1, tEnter), bottom: yAt(wall.cz, tEnter) });
+              const top = yAt(wall.cz + 1, tEnter);
+              const bottom = yAt(wall.cz, tEnter);
+              if (bottom > 0 && top < h) {
+                segs.push({ ...base, kind: "face", top, bottom });
+                if (alpha >= 0.92 && coverInsert(union, top, bottom))
+                  fullCover = true;
+              }
             }
             if (tEnter > 0.3 && ez > wall.cz + 1.15) {
-              segs.push({ ...base, kind: "top",
-                top: yAt(wall.cz + 1, tExit), bottom: yAt(wall.cz + 1, tEnter) });
+              const top = yAt(wall.cz + 1, tExit);
+              const bottom = yAt(wall.cz + 1, tEnter);
+              if (bottom > 0 && top < h) {
+                segs.push({ ...base, kind: "top", top, bottom });
+                if (alpha >= 0.92 && coverInsert(union, top, bottom))
+                  fullCover = true;
+              }
             }
             if (tEnter > 0.3 && ez < wall.cz - 0.15) {
-              segs.push({ ...base, kind: "under",
-                top: yAt(wall.cz, tEnter), bottom: yAt(wall.cz, tExit) });
+              const top = yAt(wall.cz, tEnter);
+              const bottom = yAt(wall.cz, tExit);
+              if (bottom > 0 && top < h) {
+                segs.push({ ...base, kind: "under", top, bottom });
+                if (alpha >= 0.92 && coverInsert(union, top, bottom))
+                  fullCover = true;
+              }
             }
           }
         }
       }
-      if (tExit > 19)
-        break;
+      if (tExit > 19 || fullCover)
+        break; // nearer solid wall already covers this whole column
       tEnter = tExit;
       if (sideX < sideY) {
         sideX += deltaX;
@@ -5669,27 +5739,47 @@ function draw(ctx, g, w, h) {
         tile: wall.tile, cube: false, alpha: 1
       };
       if (t0 > 0.08) {
-        segs.push({ ...base, kind: "face",
-          top: yAt(wall.cz + 1, t0), bottom: yAt(wall.cz, t0) });
+        const top = yAt(wall.cz + 1, t0);
+        const bottom = yAt(wall.cz, t0);
+        if (bottom > 0 && top < h)
+          segs.push({ ...base, kind: "face", top, bottom });
       }
       if (t0 > 0.3 && ez > wall.cz + 1.15) {
-        segs.push({ ...base, kind: "top",
-          top: yAt(wall.cz + 1, t1), bottom: yAt(wall.cz + 1, t0) });
+        const top = yAt(wall.cz + 1, t1);
+        const bottom = yAt(wall.cz + 1, t0);
+        if (bottom > 0 && top < h)
+          segs.push({ ...base, kind: "top", top, bottom });
       }
       if (t0 > 0.3 && ez < wall.cz - 0.15) {
-        segs.push({ ...base, kind: "under",
-          top: yAt(wall.cz, t0), bottom: yAt(wall.cz, t1) });
+        const top = yAt(wall.cz, t0);
+        const bottom = yAt(wall.cz, t1);
+        if (bottom > 0 && top < h)
+          segs.push({ ...base, kind: "under", top, bottom });
       }
     }
-    const opaque = segs.filter((seg) => seg.alpha >= 0.92)
-      .sort((a, b) => a.dist - b.dist);
+    const opaque = [];
+    const fading = [];
+    for (const seg of segs)
+      (seg.alpha >= 0.92 ? opaque : fading).push(seg);
+    if (movingWalls.length > 0)
+      opaque.sort((a, b) => a.dist - b.dist);
+    fading.reverse(); // collected near-to-far; paint far-to-near
     const covered = [];
-    occluders[ci] = opaque.map((seg) => ({
-      dist: seg.dist, top: seg.top, bottom: seg.bottom
-    }));
+    occluders[ci] = [];
     for (const seg of opaque) {
       // Visible parts of this slice: [top, bottom] minus nearer cover.
-      let parts = [[Math.max(seg.top, 0), Math.min(seg.bottom, h)]];
+      const a0 = Math.max(seg.top, 0);
+      const b0 = Math.min(seg.bottom, h);
+      let hidden = false;
+      for (const cov of covered) {
+        if (cov.top <= a0 && cov.bottom >= b0) {
+          hidden = true;
+          break;
+        }
+      }
+      if (hidden)
+        continue;
+      let parts = [[a0, b0]];
       for (const cov of covered) {
         const next = [];
         for (const [a, b] of parts) {
@@ -5708,13 +5798,25 @@ function draw(ctx, g, w, h) {
       }
       for (const [a, b] of parts)
         drawSlice(seg, sx, a, b);
-      covered.push({ top: seg.top, bottom: seg.bottom });
+      if (parts.length > 0) {
+        covered.push({ top: seg.top, bottom: seg.bottom });
+        occluders[ci].push({ dist: seg.dist, top: seg.top, bottom: seg.bottom });
+      }
     }
-    const fading = segs.filter((seg) => seg.alpha < 0.92)
-      .sort((a, b) => b.dist - a.dist);
     for (const seg of fading) {
-      // A dissolving wall still hides behind nearer solid walls.
-      let parts = [[Math.max(seg.top, 0), Math.min(seg.bottom, h)]];
+      // A rising wall still hides behind nearer solid walls.
+      const a0 = Math.max(seg.top, 0);
+      const b0 = Math.min(seg.bottom, h);
+      let hidden = false;
+      for (const occ of occluders[ci]) {
+        if (occ.dist < seg.dist - 0.05 && occ.top <= a0 && occ.bottom >= b0) {
+          hidden = true;
+          break;
+        }
+      }
+      if (hidden)
+        continue;
+      let parts = [[a0, b0]];
       for (const occ of occluders[ci]) {
         if (occ.dist >= seg.dist - 0.05)
           continue;
@@ -5733,11 +5835,12 @@ function draw(ctx, g, w, h) {
         if (parts.length === 0)
           break;
       }
-      ctx.save();
-      ctx.globalAlpha = seg.alpha;
-      for (const [a, b] of parts)
-        drawSlice(seg, sx, a, b);
-      ctx.restore();
+      if (parts.length > 0) {
+        ctx.globalAlpha = seg.alpha;
+        for (const [a, b] of parts)
+          drawSlice(seg, sx, a, b);
+        ctx.globalAlpha = 1;
+      }
     }
   }
   const project = (x, y) => {
@@ -5935,8 +6038,7 @@ function draw(ctx, g, w, h) {
   ctx.fillStyle = "rgba(2,12,7,0.78)";
   ctx.fillRect(mapX, mapY, mapW, mapH);
   for (const wall of g.walls) {
-    const total = wall.cube ? CUBE_TIME : WALL_LIFE;
-    const remain = clamp((wall.expires - g.t) / total, 0, 1);
+    const remain = wall.cube ? clamp((wall.expires - g.t) / CUBE_TIME, 0, 1) : 1;
     if (wall.cz === level - 1) {
       ctx.fillStyle = wall.cube ? `rgba(56,182,255,${0.45 + 0.55 * remain})` : `rgba(57,255,122,${0.3 + 0.7 * remain})`;
       ctx.fillRect(mapX + wall.x * cell + 0.5, mapY + wall.y * cell + 0.5, cell - 1, cell - 1);
@@ -6115,7 +6217,7 @@ function welcomeMessages(g) {
   const me = IDENTITIES[g.gender];
   const other = IDENTITIES[otherGender(g.gender)];
   return [
-    { from: "matrix", text: `${me.name} ${me.symbol} enters the 24×24×24 cube, ${other.name} ${other.symbol} at ${me.pronoun === "she" ? "her" : "his"} side. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Auto-approach and auto-aim engage the nearest visible enemy in fire range unless you take over. The minimap shows your level.`, kind: "system" },
+    { from: "matrix", text: `${me.name} ${me.symbol} enters the 24×24×24 cube, ${other.name} ${other.symbol} at ${me.pronoun === "she" ? "her" : "his"} side. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Auto-approach and auto-aim engage the nearest visible enemy in fire range unless you take over. The minimap shows your level. A quarter of the cube is wall; 5% of it changes every 12 seconds.`, kind: "system" },
     { from: other.name, text: `battle first, ${me.name} — i follow when no enemy is in range. the ♀️♂️❔ switch swaps us, but switching kills you first`, kind: "bot" },
     { from: "Perun", text: `${me.name}. ally me or challenge me — your call`, kind: "bot" },
     { from: "Triglav", text: "seven violet ones, and they reappear. plasma hits twice as hard as fire. good luck", kind: "bot" }
@@ -6136,11 +6238,11 @@ function botReply(text, playerName) {
   if (s.includes("auto"))
     return pick(["auto-approach and auto-aim take the nearest visible enemy in fire range — never a challenged bot. your hands override both"]);
   if (s.includes("wall"))
-    return pick(["60 seconds each; every 10 one rises, dissolves, or slides 1 to 4 lengths. ride a sliding wall, it's free", "walls are mandelbrots. they evolve. so do we"]);
+    return pick(["always 25% of the cube is wall. every 12 seconds 5% changes randomly — and sometimes one slides 1 to 4 lengths. ride it, it's free", "walls are mandelbrots. they evolve. so do we"]);
   if (s.includes("živa") || s.includes("ziva") || s.includes("ruevit") || s.includes("gender") || s.includes("switch") || s.includes("companion") || s.includes("follow"))
     return pick(["♀️ Živa follows ♂️ Ruevit, ♂️ Ruevit follows ♀️ Živa. the switch swaps you — death first, then rebirth", "❔ lets fate choose who you wake up as. the browser remembers"]);
   if (s.includes("fire") || s.includes("ammo"))
-    return pick([`no fire button, ${playerName || "monk"} — aim at a foe and autofire does it. fireballs fade over four wall lengths, so get close. 12 in the quiver, one back every 5s`]);
+    return pick([`no fire button, ${playerName || "monk"} — aim at a foe and autofire does it. fireballs fade over four wall lengths, so get close. 12 in the quiver, one back every 1s`]);
   if (s.includes("cube") || s.includes("trap"))
     return pick(["cube = +5% a second, but rare now. a prison that loves you, seldom"]);
   return pick([
@@ -6321,14 +6423,16 @@ function botReply(text, playerName) {
       "  allies are never autofired; challenge a bot first for a duel.",
       "- A **fireball dissipates across 4 wall lengths**: up to **16 damage**",
       "  point-blank, fading gradually to nothing at 4 walls.",
-      "- **Walls** are living Mandelbrot fractals, far more numerous now —",
-      "  blocks, staircases and sky platforms across all 24 levels. Each lives",
-      "  **60 seconds**; every **10 seconds** a wall appears, dissolves, or",
-      "  **slides across 1 to 4 wall lengths**. The **minimap** (top right)",
-      "  shows **your level**.",
+      "- **Walls** are living Mandelbrot fractals, always filling exactly",
+      "  **25% of the labyrinth** — 3,456 of the 13,824 possible wall",
+      "  positions. Every **12 seconds, 5% of the labyrinth changes",
+      "  randomly**: 346 walls dissolve and 346 rise elsewhere, so the",
+      "  quarter-density never drifts. Sometimes a wall also **slides",
+      "  across 1 to 4 wall lengths**. The **minimap** (top right) shows",
+      "  **your level**.",
       "- Rarely, the walls seal you in a **healing cube** — it heals you **+5%",
       "  per second**. Standing inactive heals the same way.",
-      "- You carry **12 fireballs**; one regenerates every **5 seconds** while you",
+      "- You carry **12 fireballs**; one reloads every **1 second** while you",
       "  are not shooting.",
       "- **7 violet enemies** hunt everyone and reappear after dissolving.",
       "  Their **plasma does 32 damage — twice a fireball's peak** — so death",
@@ -6578,11 +6682,11 @@ function botReply(text, playerName) {
     for (var i = 0; i < pips.length; i++) pips[i].className = "pip" + (i < game.ammo ? " on" : "");
     pipsEl.setAttribute("aria-label", "Fireballs " + game.ammo + " of 12");
     $("ammoText").textContent = game.ammo + "/12" +
-      (game.ammo < MAX_AMMO ? " · +1 in " + Math.max(0, game.regenAt - game.t).toFixed(0) + "s" : "");
+      (game.ammo < MAX_AMMO ? " · +1 in " + Math.max(0, game.regenAt - game.t).toFixed(1) + "s" : "");
     $("scoreText").textContent = "SCORE " + Math.floor(game.score);
     $("killsText").textContent = "KILLS " + game.kills;
     $("timeText").textContent = fmtTime(Math.floor(game.t));
-    $("shiftText").textContent = "WALL SHIFT " + Math.max(0, Math.ceil(game.nextShiftAt - game.t)) + "s";
+    $("shiftText").textContent = "WALLS 25% · SHIFT " + Math.max(0, Math.ceil(game.nextShiftAt - game.t)) + "s";
     $("levelText").textContent = "LEVEL " + levelOf(game.player) + "/" + LEVELS;
     $("crouchBtn").setAttribute("aria-pressed", game.player.crouching ? "true" : "false");
     if (sessionRuns.length > 0) {
