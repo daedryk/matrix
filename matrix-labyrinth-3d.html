@@ -313,8 +313,8 @@
           </div>
           <div class="gender-switch" role="group" aria-label="Player gender switch: female Živa, male Ruevit, or fate decides. Switching kills the current player and restarts the game.">
             <button type="button" class="gender-btn" data-gender="female" aria-pressed="false" aria-label="Play as Živa, female. Switching kills the current player and restarts." title="♀️ Živa — switching = death + restart">♀️</button>
-            <button type="button" class="gender-btn" data-gender="male" aria-pressed="true" aria-label="Play as Ruevit, male. Switching kills the current player and restarts." title="♂️ Ruevit — switching = death + restart">♂️</button>
-            <button type="button" class="gender-btn" data-gender="?" aria-pressed="false" aria-label="Fate decides your gender each run. Switching kills the current player and restarts." title="❔ fate decides each run — switching = death + restart">❔</button>
+            <button type="button" class="gender-btn" data-gender="male" aria-pressed="false" aria-label="Play as Ruevit, male. Switching kills the current player and restarts." title="♂️ Ruevit — switching = death + restart">♂️</button>
+            <button type="button" class="gender-btn" data-gender="?" aria-pressed="true" aria-label="Let fate decide your gender each run. Switching kills the current player and restarts." title="❔ fate decides each run — switching = death + restart">❔</button>
           </div>
           <button type="button" class="chip-btn" id="soundBtn" aria-label="Mute sound" aria-pressed="false">♪ ON</button>
           <button type="button" class="chip-btn" id="chatBtn" aria-label="Open chat">CHAT</button>
@@ -369,7 +369,7 @@
                 <li><b>7 violet enemies</b> hunt everyone and <b>reappear</b> a few seconds after dissolving, somewhere random in the cube. Their <b>plasma does 32 damage — twice a fireball's peak</b> — so death is very possible now. <b>Blue healers</b> heal you on contact.</li>
                 <li><b>12 bots</b> roam the labyrinth, named for Slavic deities: Perun, Veles, Svarog, Dažbog, Stribog, Simargl, Mokoš, Lada, Morana, Jarilo, Svetovid and Triglav. They fight the violet ones on their own — ally or challenge them as you please. Your companion (Živa or Ruevit) makes thirteen bots in all.</li>
                 <li><b>Ally spell</b> (Q) makes the nearest character (amber brackets) your friend — your hands and screen edge glow <span style="color:#39ff7a">green</span>. <b>Challenge spell</b> (E) makes them your enemy — you burn <span style="color:#ff3b4e">red</span>. Allies fight for you; challenged healers turn hostile.</li>
-                <li>The <b>♀️♂️❔ switch</b> in the HUD changes who you are: play as <b>Živa ♀️</b>, as <b>Ruevit ♂️</b>, or let <b>❔ fate decide</b> each run (key <b>G</b> toggles ♀️/♂️). Whoever you are not is your <b>companion bot</b> — Živa for Ruevit, Ruevit for Živa. <b>Battle is their priority</b> — they engage any enemy in range and only <b>follow you when idle</b>; if the shifting walls keep you apart too long, the matrix returns them to your side. Spells cannot turn your other half against you. <b>Switching kills the current player</b> and the game restarts in the new shape. Your choice is <b>remembered in this browser</b>.</li>
+                <li>The <b>♀️♂️❔ switch</b> in the HUD changes who you are: play as <b>Živa ♀️</b>, as <b>Ruevit ♂️</b>, or let <b>❔ fate decide</b> each run (key <b>G</b> toggles ♀️/♂️). Whoever you are not is your <b>companion bot</b> — Živa for Ruevit, Ruevit for Živa. <b>Battle is their priority</b> — they engage any enemy in range and only <b>follow you when idle</b>; if the shifting walls keep you apart too long, the matrix returns them to your side. Spells cannot turn your other half against you. <b>Switching kills the current player</b> and the game restarts in the new shape. It starts on <b>❔ Let fate decide</b>; a choice you make is <b>remembered in this browser</b> until <b>Clear memory</b> (below) forgets it.</li>
                 <li><b>Chat</b> with the bot players — they answer, warn and gossip, in a small notice-sized panel (scroll it for older messages). System messages announce wall shifts, traps and alliances.</li>
                 <li><b>Sound</b>: a snare crack when you fire, a deep boom on impact, and a fretless bass note while you heal. Toggle with the <b>♪</b> button in the HUD (or M).</li>
                 <li>Score grows by surviving and dissolving foes. <b>Death</b> is a super-loud bang (<i>Statistics</i>) while the labyrinth fades to deep red over <b>15 seconds</b> — then a fresh run begins. Tap the view to restart sooner.</li>
@@ -377,9 +377,9 @@
               <p class="credits">Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.</p>
               <div class="export-row">
                 <button type="button" class="export-btn" id="downloadHtml">⬇ Download game (.html)</button>
-                <button type="button" class="export-btn" id="downloadReadme">⬇ Download README.md</button>
+                <button type="button" class="export-btn" id="clearMemory" aria-label="Clear memory: delete all browsing data the game keeps in this browser, including the saved gender choice" title="Delete the saved gender choice and any other game data kept in this browser">Clear memory</button>
               </div>
-              <p class="credits">One self-contained file, no dependencies — open it from disk, host it on GitHub Pages, or share it as-is. The README is ready for a GitHub repository, credits included.</p>
+              <p class="credits">One self-contained file, no dependencies — open it from disk, host it on GitHub Pages, or share it as-is. <b>Clear memory</b> deletes all browsing data the game keeps in this browser — the saved gender choice and this session's best runs — and returns the switch to ❔ Let fate decide.</p>
               <button type="button" class="big-btn" id="helpClose">Enter the labyrinth</button>
             </div>
           </div>
@@ -4475,7 +4475,7 @@ function loadGenderPref() {
     if (v === "female" || v === "male" || v === "?")
       return v;
   } catch (err) { /* storage unavailable (sandbox/private mode): default */ }
-  return "male";
+  return "?"; // initial state: let fate decide
 }
 function saveGenderPref(pref) {
   try {
@@ -4603,7 +4603,7 @@ function resetGame(genderPref) {
   nextId = 1;
   const gender = genderPref === "female" || genderPref === "male"
     ? genderPref
-    : genderPref === "?" ? (Math.random() < 0.5 ? "female" : "male") : "male";
+    : (Math.random() < 0.5 ? "female" : "male"); // "?" — let fate decide
   const me = IDENTITIES[gender];
   const other = IDENTITIES[otherGender(gender)];
   // Placeholder coordinates: once the walls stand, everyone is placed
@@ -4643,7 +4643,7 @@ function resetGame(genderPref) {
     cubeCells: null,
     stance: "friend",
     gender,
-    genderPref: genderPref || "male",
+    genderPref: genderPref || "?",
     over: false,
     deathFade: 0,
     chatAt: 6,
@@ -7156,8 +7156,10 @@ function botReply(text, playerName) {
     var pipsClone = clone.querySelector("#ammoPips");
     if (pipsClone) pipsClone.innerHTML = "";
     clone.querySelectorAll(".gender-btn").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-gender") === "male" ? "true" : "false");
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-gender") === "?" ? "true" : "false");
     });
+    var clearClone = clone.querySelector("#clearMemory");
+    if (clearClone) clearClone.textContent = "Clear memory";
     var companionClone = clone.querySelector("#companionText");
     if (companionClone) companionClone.textContent = "";
     var bestClone = clone.querySelector("#bestText");
@@ -7169,100 +7171,67 @@ function botReply(text, playerName) {
     download("matrix-labyrinth-3d.html", "<!doctype html>\n" + clone.outerHTML + "\n", "text/html");
   });
 
-  $("downloadReadme").addEventListener("click", function () {
-    var readme = [
-      "# Matrix Labyrinth 3D",
-      "",
-      "A first-person labyrinth of living Mandelbrot fractal walls, in one",
-      "self-contained HTML file. No dependencies, no build step — open",
-      "`matrix-labyrinth-3d.html` in any modern browser, or serve it with",
-      "GitHub Pages.",
-      "",
-      "**Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.**",
-      "",
-      "## How to play",
-      "",
-      "- You are **Ruevit ♂️** or **Živa ♀️**, inside a **24×24×24 cube** —",
-      "  24 levels high. **Turn** by dragging the view, with the **TURN pad**",
-      "  where the fire button used to be, or ← → arrow keys. **Move** with the",
-      "  left joystick — up is forward, sideways strafes — or WASD.",
-      "- **Jump 🔺 and crouch 🔻** with the buttons **below the TURN pad** (or",
-      "  **Space** and **C**). Everyone can do both. A jump rises **1.5 wall",
-      "  heights**, enough to land **on top of a wall** and climb level by",
-      "  level. Crouching halves your height. You may **crouch while jumping**",
-      "  and **jump while crouched**.",
-      "- **Everyone appears at random:** you, your companion, the bots, the",
-      "  healers and the enemies all appear and reappear at a random",
-      "  available position on a random level — never inside a wall, but",
-      "  sometimes beginning in free fall.",
-      "- **Auto-approach & auto-aim:** your character automatically approaches",
-      "  and aims at the **nearest visible enemy within fire range** — violet",
-      "  enemies only, **never a bot you challenged**. Your own controls",
-      "  **override** both.",
-      "- **Tap a wall to access it:** tapping (or clicking) a wall is an",
-      "  exploration action. Your character finds a **path of movement and",
-      "  jumps** onto its top — **\"Access granted\"** if a path exists, and",
-      "  the auto path **overrides auto-approach and auto-aim** until you",
-      "  arrive; **\"Access denied\"** if no path reaches it. Your own",
-      "  movement, jump or crouch cancels the path.",
-      "- **Damage flashes the viewport red** on impact; **healing glows",
-      "  blue**.",
-      "- **Autofire:** there is no fire button. The shot happens by itself the",
-      "  moment your crosshair is on an enemy within range. Neutral bots and",
-      "  allies are never autofired; challenge a bot first for a duel.",
-      "- A **fireball dissipates across 4 wall lengths**: up to **16 damage**",
-      "  point-blank, fading gradually to nothing at 4 walls.",
-      "- **Walls** are living Mandelbrot fractals, always filling exactly",
-      "  **25% of the labyrinth** — 3,456 of the 13,824 possible wall",
-      "  positions. Every **12 seconds, 5% of the labyrinth changes",
-      "  randomly**: 346 walls dissolve and 346 rise elsewhere, so the",
-      "  quarter-density never drifts. Sometimes a wall also **slides",
-      "  across 1 to 4 wall lengths**. The **minimap** (top right) shows",
-      "  **your level**.",
-      "- Rarely, the walls seal you in a **healing cube** — it heals you **+5%",
-      "  per second**. Standing inactive heals the same way.",
-      "- You carry **12 fireballs**; one reloads every **1 second** while you",
-      "  are not shooting.",
-      "- **7 violet enemies** hunt everyone and reappear after dissolving.",
-      "  Their **plasma does 32 damage — twice a fireball's peak** — so death",
-      "  is very possible. **Blue healers** heal you on contact.",
-      "- **12 bots** named for Slavic deities (Perun, Veles, Svarog, Dažbog,",
-      "  Stribog, Simargl, Mokoš, Lada, Morana, Jarilo, Svetovid, Triglav)",
-      "  fight the violet ones on their own. Your companion (Živa or",
-      "  Ruevit) makes thirteen bots in all. **Battle is the companion's",
-      "  priority** — they follow you only when no enemy is in range.",
-      "- **Ally spell** (Q) makes the nearest character (amber brackets) your",
-      "  friend — your hands and screen edge glow green. **Challenge spell** (E)",
-      "  makes them your enemy — you burn red. Allies fight for you; challenged",
-      "  healers turn hostile.",
-      "- The **♀️♂️❔ switch** in the HUD changes who you are: **Živa ♀️**,",
-      "  **Ruevit ♂️**, or **❔ fate decides** each run (key **G** toggles).",
-      "  Whoever you are not **follows you as a companion bot** — Živa trails",
-      "  Ruevit, Ruevit trails Živa — fighting at your side; spells cannot",
-      "  turn your other half against you. **Switching kills the current",
-      "  player** and the game restarts in the new shape. Your choice is",
-      "  **remembered in the browser** (local storage).",
-      "- **Chat** with the bot players — they answer, warn and gossip, in a",
-      "  small notice-sized panel (scroll for older messages).",
-      "- **Sound**: snare on fire, boom on impact, fretless bass while healing",
-      "  (samples embedded in the file; toggle with the ♪ button or M).",
-      "- Score grows by surviving and dissolving foes. **Death** is a super-loud",
-      "  15-second bang (*Statistics*) while the labyrinth fades to deep red,",
-      "  then a fresh run begins. Tap the view to restart sooner.",
-      "",
-      "## Credits",
-      "",
-      "Game design by **daedryk (Zoran Pleterski)** — built with **Zora**, his",
-      "Muse. The raycasting engine, evolving Mandelbrot wall tiles, NPCs, spells",
-      "and bot chat all live in the single HTML file.",
-      "",
-      "## Licence",
-      "",
-      "MIT — use, fork and remix freely, but please keep the credit above intact:",
-      "\"Game design by daedryk (Zoran Pleterski) — built with Zora, his Muse.\"",
-      ""
-    ].join("\n");
-    download("README.md", readme, "text/markdown");
+  // Clear memory: delete all browsing data referring to this game —
+  // the saved gender choice and anything else kept under the game's
+  // own "matrix-labyrinth" name in local/session storage, cookies,
+  // IndexedDB and Cache Storage (scoped to the game, so other pages
+  // on the same site keep their data) — forget this session's best
+  // runs, and return the switch to its initial state: ❔ fate decides.
+  // The current run continues; fate chooses who enters next.
+  function clearGameMemory() {
+    var prefix = "matrix-labyrinth";
+    ["localStorage", "sessionStorage"].forEach(function (name) {
+      try {
+        var store = window[name];
+        var keys = [];
+        for (var i = 0; i < store.length; i++) {
+          var k = store.key(i);
+          if (k && k.indexOf(prefix) === 0) keys.push(k);
+        }
+        keys.forEach(function (k) { store.removeItem(k); });
+      } catch (err) { /* storage unavailable: nothing kept there */ }
+    });
+    try {
+      document.cookie.split(";").forEach(function (pair) {
+        var name = pair.split("=")[0].trim();
+        if (name.indexOf(prefix) === 0)
+          document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+      });
+    } catch (err) { /* no cookies to clear */ }
+    try {
+      if (window.indexedDB && indexedDB.databases)
+        indexedDB.databases().then(function (dbs) {
+          dbs.forEach(function (db) {
+            if (db.name && db.name.indexOf(prefix) === 0)
+              indexedDB.deleteDatabase(db.name);
+          });
+        }).catch(function () {});
+    } catch (err) { /* no IndexedDB to clear */ }
+    try {
+      if (window.caches && caches.keys)
+        caches.keys().then(function (names) {
+          names.forEach(function (name) {
+            if (name.indexOf(prefix) === 0) caches.delete(name);
+          });
+        }).catch(function () {});
+    } catch (err) { /* no Cache Storage to clear */ }
+  }
+  var clearMemoryBtn = $("clearMemory");
+  var clearMemoryTimer = null;
+  clearMemoryBtn.addEventListener("click", function () {
+    clearGameMemory();
+    genderPref = "?"; // back to the initial state: let fate decide
+    refreshGenderSwitch();
+    sessionRuns = [];
+    var best = $("bestText");
+    best.textContent = "";
+    best.style.visibility = "hidden";
+    emit("matrix", "Memory cleared — the saved choice and best runs are forgotten. ❔ Fate decides who enters next.", "system");
+    clearMemoryBtn.textContent = "Memory cleared ✓";
+    if (clearMemoryTimer) window.clearTimeout(clearMemoryTimer);
+    clearMemoryTimer = window.setTimeout(function () {
+      clearMemoryBtn.textContent = "Clear memory";
+    }, 2500);
   });
 
   // The ♀️♂️❔ switch: choosing a different shape kills the current

@@ -88,6 +88,11 @@ insists, 23 December 2026:
   between Ruevit and Živa; the other follows as a companion bot. Upon switch,
   the player dies and the game restarts with a change of gender, remembered
   locally in browser data.
+- **25 December 2026 — Christmas Edition, sealed.** The initial gender
+  state is "Let fate decide" ❔; the README download option is replaced by
+  a "Clear memory" button deleting all browsing data referring to the game.
+  The public Space is retired; the live copy on daedryk.github.io is the
+  canonical public door.
 - **25 December 2026 — Christmas spawns.** All characters appear and
   reappear at random available positions in the labyrinth, random level
   also, never inside a wall, often beginning in free fall. On mobile the
