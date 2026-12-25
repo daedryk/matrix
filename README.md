@@ -88,6 +88,12 @@ insists, 23 December 2026:
   between Ruevit and Živa; the other follows as a companion bot. Upon switch,
   the player dies and the game restarts with a change of gender, remembered
   locally in browser data.
+- **25 December 2026 — Christmas spawns.** All characters appear and
+  reappear at random available positions in the labyrinth, random level
+  also, never inside a wall, often beginning in free fall. On mobile the
+  game renders at a lesser adaptive resolution and uses other methods to
+  run smoothly on weaker devices. All HUD info sits in fixed positions;
+  the chat box is the size of the "SIGNAL DISSOLVED" notice.
 - **24 December 2026 — access.** Damage flashes the viewport red on impact,
   healing glows it blue. Tapping or clicking a wall makes the player's
   character automatically access it — a path of movement and jumps onto its

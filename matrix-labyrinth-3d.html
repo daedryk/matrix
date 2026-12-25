@@ -28,6 +28,9 @@
         --red: #ff3b4e;
         --blue: #38b6ff;
         --amber: #ffb02e;
+        /* The SIGNAL DISSOLVED notice and the chat box share one size. */
+        --notice-w: min(24rem, calc(100% - 1rem));
+        --notice-h: 6.5rem;
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -87,51 +90,87 @@
       .gender-btn[data-gender="male"][aria-pressed="true"] { background: rgba(255,176,46,0.28); box-shadow: inset 0 0 10px rgba(255,176,46,0.55); }
       .gender-btn[data-gender="?"][aria-pressed="true"] { background: rgba(159,220,255,0.25); box-shadow: inset 0 0 10px rgba(159,220,255,0.5); }
       .gender-btn:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+      /* Fixed HUD slots: dynamic text never moves its neighbours, and
+         the header never changes height while you play. */
+      #hpText { flex: none; width: 19ch; overflow: hidden; }
+      #stanceText { flex: none; width: 7ch; text-align: right; overflow: hidden; }
+      #soundBtn { width: 4.7rem; padding-inline: 0; text-align: center; }
+      #chatBtn { width: 4.3rem; padding-inline: 0; text-align: center; }
+      #helpBtn { width: 2.4rem; padding-inline: 0; text-align: center; }
+      .gender-btn { width: 2.15rem; padding-inline: 0; text-align: center; }
       @media (max-width: 560px) {
-        .hud-row { gap: 0.35rem; }
+        .hud-row { gap: 0.3rem; }
         .stance-dot { width: 0.625rem; height: 0.625rem; }
         .hp-labels { font-size: 10px; }
         #stanceText { display: none; } /* the dot already shows stance */
-        .chip-btn { padding: 0.3rem 0.45rem; font-size: 11px; }
-        .gender-btn { padding: 0.25rem 0.3rem; font-size: 13px; }
+        .chip-btn { padding-block: 0.3rem; padding-inline: 0; font-size: 11px; }
+        #soundBtn { width: 3.2rem; }
+        #chatBtn { width: 3.1rem; }
+        #helpBtn { width: 1.9rem; }
+        .gender-btn { width: 1.55rem; padding-block: 0.25rem; padding-inline: 0; font-size: 13px; }
       }
       .hud-stats {
         margin-top: 0.375rem; display: flex; flex-wrap: wrap; align-items: center;
         gap: 0.25rem 0.75rem; font-size: 11px; color: var(--dim);
       }
+      /* Every stat owns a fixed-width slot (monospace ch), sized for its
+         longest text, so values changing never shift anything else and
+         the wrap points — hence the header height — stay put. */
+      .hud-stats > span { flex: none; white-space: nowrap; overflow: hidden; }
+      #ammoPips { width: calc(12 * 8px + 11 * 4px); }
+      #ammoText { width: 19ch; }
+      #scoreText { width: 13ch; }
+      #killsText { width: 10ch; }
+      #timeText { width: 7ch; }
+      #shiftText { width: 22ch; }
+      #levelText { width: 12ch; }
+      #companionText { width: 21ch; }
+      #bestText { width: 13ch; visibility: hidden; } /* slot reserved */
       .ammo { display: inline-flex; align-items: center; gap: 4px; }
       .pip { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+      @media (max-width: 560px) {
+        .hud-stats { font-size: 10px; gap: 0.2rem 0.55rem; }
+        .ammo { gap: 3px; }
+        .pip { width: 6px; height: 6px; }
+        #ammoPips { width: calc(12 * 6px + 11 * 3px); }
+      }
       .pip.on { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
       .view-fill { flex: 1; min-height: 0; padding: 0.25rem 0.5rem 0; }
       .view { position: relative; height: 100%; width: 100%; overflow: hidden; border-radius: 0.75rem; }
       canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
       .status-pill {
         position: absolute; left: 0.5rem; top: 0.5rem; pointer-events: none;
+        width: min(25rem, calc(100% - 8.75rem)); /* fixed, clear of the minimap */
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         border-radius: 999px; border: 1px solid rgba(56,182,255,0.6);
         background: rgba(0,0,0,0.7); padding: 0.25rem 0.75rem;
         font-size: 11px; letter-spacing: 0.05em; color: #9fdcff;
       }
+      /* The chat box is exactly the size of the SIGNAL DISSOLVED
+         notice, in the same place: a small panel, messages scroll. */
       .chat-panel {
-        position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.5rem;
-        display: flex; flex-direction: column; max-height: 52%;
+        position: absolute; left: 50%; bottom: 3.75rem; z-index: 55;
+        transform: translateX(-50%);
+        width: var(--notice-w); height: var(--notice-h);
+        display: flex; flex-direction: column;
         border-radius: 0.75rem; border: 1px solid var(--border);
-        background: rgba(0,0,0,0.85);
+        background: rgba(0,0,0,0.88);
       }
-      .chat-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem 0.75rem; font-size: 12px; line-height: 1.55; }
+      .chat-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 0.35rem 0.6rem; font-size: 12px; line-height: 1.45; }
       .chat-msgs p { margin: 0 0 2px; overflow-wrap: anywhere; }
       .chat-msgs .system { color: var(--dim); font-style: italic; }
       .chat-msgs .from-player { color: var(--green); }
       .chat-msgs .from-bot { color: #9fe8b4; }
       .chat-msgs .from-system { color: var(--blue); }
-      .chat-form { display: flex; gap: 0.5rem; border-top: 1px solid var(--border); padding: 0.5rem; }
+      .chat-form { display: flex; gap: 0.4rem; border-top: 1px solid var(--border); padding: 0.35rem; }
       .chat-form input {
-        flex: 1; min-width: 0; border-radius: 0.5rem; border: 1px solid var(--border);
+        flex: 1; min-width: 0; min-height: 2rem; border-radius: 0.5rem; border: 1px solid var(--border);
         background: var(--surface); color: var(--text);
-        padding: 0.375rem 0.625rem; font-size: 14px; outline: none;
+        padding: 0.3rem 0.5rem; font-size: 14px; outline: none;
       }
       .send-btn {
-        flex: none; border: 0; border-radius: 0.5rem; background: var(--green);
-        color: #03150a; padding: 0.375rem 0.75rem; font-size: 14px; font-weight: 700;
+        flex: none; min-height: 2rem; border: 0; border-radius: 0.5rem; background: var(--green);
+        color: #03150a; padding: 0.3rem 0.65rem; font-size: 14px; font-weight: 700;
       }
       .overlay {
         position: absolute; inset: 0; display: flex; align-items: center;
@@ -181,7 +220,8 @@
         align-items: center; gap: 0.375rem;
       }
       .spell-target {
-        margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+        margin: 0; width: 100%; height: 1rem; line-height: 1rem; text-align: center;
+        overflow: hidden; text-overflow: ellipsis;
         white-space: nowrap; font-size: 11px; color: var(--dim);
       }
       .spell-row { display: flex; gap: 0.5rem; }
@@ -243,7 +283,9 @@
       }
       .death-banner {
         position: absolute; left: 50%; bottom: 3.75rem; z-index: 60;
-        transform: translateX(-50%); max-width: calc(100% - 1rem);
+        transform: translateX(-50%);
+        width: var(--notice-w); height: var(--notice-h); overflow: hidden;
+        display: flex; flex-direction: column; justify-content: center;
         border-radius: 0.75rem; border: 1px solid rgba(255,59,78,0.8);
         background: rgba(24,0,5,0.78); color: #ffd7db;
         padding: 0.625rem 1rem; text-align: center; line-height: 1.5;
@@ -287,13 +329,13 @@
           <span id="shiftText">WALLS 25% · SHIFT 12s</span>
           <span id="levelText">LEVEL 1/24</span>
           <span id="companionText"></span>
-          <span id="bestText" hidden></span>
+          <span id="bestText"></span>
         </div>
       </header>
 
       <div class="view-fill">
         <div class="view" id="viewWrap">
-          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view inside a 24 by 24 by 24 cube. You are Ruevit or Živa, and the other follows you. Drag or use the TURN pad to look around; tap or click a wall to access it — your character auto-paths onto its top if a path of movement and jumps exists, saying Access granted, or Access denied if not, overriding auto-approach and auto-aim. Auto-aim and auto-approach otherwise engage the nearest visible enemy in fire range unless you take over, and autofire shoots. Damage flashes the view red; healing glows blue. Use the joystick to move, the triangle buttons below the TURN pad to jump and crouch, and ally and challenge spells on the nearest character. The minimap shows your level."></canvas>
+          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view inside a 24 by 24 by 24 cube. Every character appears and reappears at a random available position on a random level, never inside a wall, sometimes beginning in free fall. You are Ruevit or Živa, and the other is your companion. Drag or use the TURN pad to look around; tap or click a wall to access it — your character auto-paths onto its top if a path of movement and jumps exists, saying Access granted, or Access denied if not, overriding auto-approach and auto-aim. Auto-aim and auto-approach otherwise engage the nearest visible enemy in fire range unless you take over, and autofire shoots. Damage flashes the view red; healing glows blue. Use the joystick to move, the triangle buttons below the TURN pad to jump and crouch, and ally and challenge spells on the nearest character. The minimap shows your level."></canvas>
           <div class="status-pill" id="statusPill" hidden></div>
           <button type="button" class="death-banner" id="deathBanner" hidden aria-label="Restart now">
             <span class="death-title">SIGNAL DISSOLVED</span>
@@ -315,6 +357,7 @@
               <ul>
                 <li>You are <b>Ruevit ♂️</b> or <b>Živa ♀️</b>, inside a <b>24×24×24 cube</b> — 24 levels high. <b>Look / turn</b> by dragging the view, with the <b>TURN pad</b> where the fire button used to be (right thumb; up/down tilts), or ← → arrow keys. <b>Move</b> with the left joystick — up is forward, sideways strafes — or WASD.</li>
                 <li><b>Jump 🔺 and crouch 🔻</b> with the buttons <b>below the TURN pad</b> (or <b>Space</b> and <b>C</b>). Everyone can do both — you, your companion, the bots, healers and enemies. A jump rises <b>1.5 wall heights</b>, enough to land <b>on top of a wall</b> and climb the labyrinth level by level. Crouching halves your height. You may <b>crouch while jumping</b>, and <b>jump while crouched</b>.</li>
+                <li><b>Everyone appears at random:</b> you, your companion, the bots, the healers and the enemies all <b>appear and reappear at a random available position on a random level</b> of the cube — <b>never inside a wall</b>, but sometimes with nothing underfoot, so a run or a return may begin in <b>free fall</b>.</li>
                 <li><b>Auto-approach &amp; auto-aim:</b> left to yourself, your character automatically <b>approaches</b> and <b>aims at</b> the <b>nearest visible enemy within fire range</b> (4 wall lengths) — violet enemies only, <b>never a bot you challenged</b>. Your own controls <b>override</b> them: touch the joystick and you walk where you please; turn the view and the aim is yours again.</li>
                 <li><b>Tap a wall to access it:</b> tapping (or clicking) a wall in the view is an <b>exploration action</b>, not an aim action. Your character automatically finds a <b>path of movement and jumps</b> onto the top of that wall — climbing staircases of walls, hopping gaps, folding under low ceilings. If a path exists the game says <b>“Access granted”</b> and the <b>auto path overrides auto-approach and auto-aim</b> until you arrive; amber dots mark the route and a bracket marks the wall. If no path reaches it, <b>“Access denied”</b>. Tap another wall to redirect; your own movement, jump or crouch takes over and cancels the path. Walls shifting mid-route force a replan — access can still be denied after all.</li>
                 <li><b>Damage flashes the viewport red</b> on impact, harder for harder hits. <b>Healing makes it glow blue</b> — resting, the cube, or a healer's touch.</li>
@@ -323,11 +366,11 @@
                 <li><b>Walls</b> are living Mandelbrot fractals, and they always fill exactly <b>25% of the labyrinth</b> — <b>3,456</b> of the 13,824 possible wall positions in the 24×24×24 cube. Every <b>12 seconds, 5% of the labyrinth changes randomly</b>: 346 walls dissolve and 346 rise elsewhere (692 cells), so the quarter-density never drifts. Sometimes a wall also <b>slides across 1 to 4 wall lengths</b> (ride it, if you are standing on it). The <b>minimap</b> (top right) shows <b>your level</b> — its walls, the characters on it, and your facing.</li>
                 <li>Rarely, the walls seal you in a <b>healing cube</b> — it heals you <b>+5% per second</b>. Standing inactive heals the same way. Do not count on the cube; it comes far less often than it used to.</li>
                 <li>You carry <b>12 fireballs</b>; one reloads every <b>1 second</b> while you are not shooting.</li>
-                <li><b>7 violet enemies</b> hunt everyone and <b>reappear</b> a few seconds after dissolving. Their <b>plasma does 32 damage — twice a fireball's peak</b> — so death is very possible now. <b>Blue healers</b> heal you on contact.</li>
+                <li><b>7 violet enemies</b> hunt everyone and <b>reappear</b> a few seconds after dissolving, somewhere random in the cube. Their <b>plasma does 32 damage — twice a fireball's peak</b> — so death is very possible now. <b>Blue healers</b> heal you on contact.</li>
                 <li><b>12 bots</b> roam the labyrinth, named for Slavic deities: Perun, Veles, Svarog, Dažbog, Stribog, Simargl, Mokoš, Lada, Morana, Jarilo, Svetovid and Triglav. They fight the violet ones on their own — ally or challenge them as you please. Your companion (Živa or Ruevit) makes thirteen bots in all.</li>
                 <li><b>Ally spell</b> (Q) makes the nearest character (amber brackets) your friend — your hands and screen edge glow <span style="color:#39ff7a">green</span>. <b>Challenge spell</b> (E) makes them your enemy — you burn <span style="color:#ff3b4e">red</span>. Allies fight for you; challenged healers turn hostile.</li>
-                <li>The <b>♀️♂️❔ switch</b> in the HUD changes who you are: play as <b>Živa ♀️</b>, as <b>Ruevit ♂️</b>, or let <b>❔ fate decide</b> each run (key <b>G</b> toggles ♀️/♂️). Whoever you are not <b>follows you as a companion bot</b> — Živa trails Ruevit, Ruevit trails Živa — <b>battle is their priority</b> — they engage any enemy in range and only <b>follow you when idle</b>; spells cannot turn your other half against you. <b>Switching kills the current player</b> and the game restarts in the new shape. Your choice is <b>remembered in this browser</b>.</li>
-                <li><b>Chat</b> with the bot players — they answer, warn and gossip. System messages announce wall shifts, traps and alliances.</li>
+                <li>The <b>♀️♂️❔ switch</b> in the HUD changes who you are: play as <b>Živa ♀️</b>, as <b>Ruevit ♂️</b>, or let <b>❔ fate decide</b> each run (key <b>G</b> toggles ♀️/♂️). Whoever you are not is your <b>companion bot</b> — Živa for Ruevit, Ruevit for Živa. <b>Battle is their priority</b> — they engage any enemy in range and only <b>follow you when idle</b>; if the shifting walls keep you apart too long, the matrix returns them to your side. Spells cannot turn your other half against you. <b>Switching kills the current player</b> and the game restarts in the new shape. Your choice is <b>remembered in this browser</b>.</li>
+                <li><b>Chat</b> with the bot players — they answer, warn and gossip, in a small notice-sized panel (scroll it for older messages). System messages announce wall shifts, traps and alliances.</li>
                 <li><b>Sound</b>: a snare crack when you fire, a deep boom on impact, and a fretless bass note while you heal. Toggle with the <b>♪</b> button in the HUD (or M).</li>
                 <li>Score grows by surviving and dissolving foes. <b>Death</b> is a super-loud bang (<i>Statistics</i>) while the labyrinth fades to deep red over <b>15 seconds</b> — then a fresh run begins. Tap the view to restart sooner.</li>
               </ul>
@@ -414,6 +457,11 @@ const PLASMA_DAMAGE = FIREBALL_DAMAGE * 2; // plasma hits twice as hard as a fir
 const CUBE_FIRST_AT = 90; // the healing cube comes rarely now
 const CUBE_EVERY = [150, 210];
 const SPELL_RANGE = 4.6;
+// Mobile / weaker devices render lite: a lesser rendering resolution
+// (set by the UI shell, adapted to the frame rate), wider raycast
+// columns, no shadow blur, sparser glyph rain, slower fractal-tile
+// regeneration. The labyrinth itself is identical.
+let RENDER_LITE = false;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)] ?? arr[0];
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
@@ -449,7 +497,7 @@ function makeTile(index, phase) {
   const cx = cx0 + Math.sin(phase * 0.23 + index) * baseScale * 0.35;
   const cy = cy0 + Math.cos(phase * 0.19 + index * 2.1) * baseScale * 0.35;
   const img = ctx.createImageData(size, size);
-  const maxIter = 64;
+  const maxIter = RENDER_LITE ? 40 : 64;
   for (let py = 0;py < size; py++) {
     for (let px = 0;px < size; px++) {
       const x0 = cx + (px / size - 0.5) * scale * 2;
@@ -572,7 +620,7 @@ function makeSprite(kind, color) {
   ctx.restore();
   ctx.save();
   ctx.shadowColor = color;
-  ctx.shadowBlur = 14;
+  ctx.shadowBlur = RENDER_LITE ? 0 : 14;
   const headGrad = ctx.createRadialGradient(cx - 5, 28, 3, cx, 36, 24);
   headGrad.addColorStop(0, "#ffffff");
   headGrad.addColorStop(0.35, color);
@@ -914,6 +962,8 @@ function freeCell(g, minPlayerDist = 0, elevated = false) {
   return { x: COLS / 2, y: ROWS / 2, z: 0 };
 }
 function burst(g, x, y, z, color, n = 10, speed = 2.2) {
+  if (g.particles.length > (RENDER_LITE ? 160 : 420))
+    return; // particle budget, for weaker devices
   for (let i = 0;i < n; i++) {
     const a = rand(0, Math.PI * 2);
     const s = rand(0.4, speed);
@@ -4463,7 +4513,8 @@ function makeEnt(kind, name, x, y, hp, relation) {
     orbit: 1,
     flashAt: -9,
     companion: false,
-    gender: null
+    gender: null,
+    apartAt: 0 // companion: since when the walls kept you apart
   };
 }
 function placeWall(g, cx, cy, cz, cube = false, age = 0, deferIndex = false) {
@@ -4499,6 +4550,55 @@ function wallSpotClear(g, cx, cy, cz) {
   }
   return true;
 }
+// Everyone appears — and reappears — at a random available position in
+// the labyrinth, on a random level: never inside a wall (the whole
+// body is checked), never inside the healing cube, never on top of
+// another character. Nothing promises ground underfoot: a character
+// may begin in free fall and land wherever the cube catches them.
+function randomSpawnSpot(g, self = null) {
+  const clear = (x, y, z) => {
+    if (g.cubeCells && g.cubeCells.has(cellKey(Math.floor(x), Math.floor(y), Math.floor(z))))
+      return false;
+    if (circleHitsWall(g, x, y, 0.34, { z, crouchAmt: 0 }))
+      return false;
+    return ![g.player, ...g.ents].some((e) => e !== self && e.alive &&
+      dist3(x, y, z, e.x, e.y, e.z) < 1.5);
+  };
+  for (let i = 0;i < 500; i++) {
+    const cx = Math.floor(rand(0, COLS));
+    const cy = Math.floor(rand(0, ROWS));
+    const cz = Math.floor(rand(0, LEVELS)); // any of the 24 levels
+    if (wallInCell(g, cx, cy, cz))
+      continue;
+    const x = cx + 0.5 + rand(-0.15, 0.15);
+    const y = cy + 0.5 + rand(-0.15, 0.15);
+    if (clear(x, y, cz))
+      return { x, y, z: cz };
+  }
+  // Practically unreachable (three quarters of the cube is empty), but
+  // a spawn must never land inside a wall: scan for a clear cell.
+  for (let cz = 0;cz < LEVELS; cz++)
+    for (let cy = 0;cy < ROWS; cy++)
+      for (let cx = 0;cx < COLS; cx++)
+        if (!wallInCell(g, cx, cy, cz) && clear(cx + 0.5, cy + 0.5, cz))
+          return { x: cx + 0.5, y: cy + 0.5, z: cz };
+  return { x: COLS / 2, y: ROWS / 2, z: LEVELS - 1 };
+}
+function placeAtRandomSpawn(g, e) {
+  const spot = randomSpawnSpot(g, e);
+  e.x = spot.x;
+  e.y = spot.y;
+  e.z = spot.z;
+  e.tx = spot.x;
+  e.ty = spot.y;
+  e.vz = 0;
+  e.grounded = false; // may begin with a free fall
+  e.supportWall = null;
+  e.crouching = false;
+  e.crouchAmt = 0;
+  e.apartAt = 0;
+  return spot;
+}
 function resetGame(genderPref) {
   nextId = 1;
   const gender = genderPref === "female" || genderPref === "male"
@@ -4506,12 +4606,14 @@ function resetGame(genderPref) {
     : genderPref === "?" ? (Math.random() < 0.5 ? "female" : "male") : "male";
   const me = IDENTITIES[gender];
   const other = IDENTITIES[otherGender(gender)];
+  // Placeholder coordinates: once the walls stand, everyone is placed
+  // at a random available position on a random level (below).
   const player = makeEnt("player", me.name, COLS / 2, ROWS / 2, 100, "friend");
   player.gender = gender;
   player.faceX = 0;
   player.faceY = -1;
-  // Your other half, at your side from the first step.
-  const companion = makeEnt("bot", other.name, COLS / 2 + 1.5, ROWS / 2 + 0.5, 100, "friend");
+  // Your other half — somewhere in the cube, like everyone else.
+  const companion = makeEnt("bot", other.name, COLS / 2, ROWS / 2, 100, "friend");
   companion.companion = true;
   companion.gender = otherGender(gender);
   const g = {
@@ -4558,35 +4660,38 @@ function resetGame(genderPref) {
     moving: false
   };
   // Your companion, 12 bots named for Slavic deities, 2 healers,
-  // 7 reappearing enemies — spread across the 24x24 floor.
+  // 7 reappearing enemies. Coordinates are placeholders until the
+  // walls stand and everyone appears at random (below).
+  const at = (kind, name, hp, relation) =>
+    makeEnt(kind, name, COLS / 2, ROWS / 2, hp, relation);
   g.ents = [
     companion,
-    makeEnt("bot", "Perun", 2.5, 2.5, 100, "neutral"),
-    makeEnt("bot", "Veles", COLS - 2.5, 2.5, 100, "neutral"),
-    makeEnt("bot", "Svarog", 2.5, ROWS - 2.5, 100, "neutral"),
-    makeEnt("bot", "Dažbog", COLS - 2.5, ROWS - 2.5, 100, "neutral"),
-    makeEnt("bot", "Stribog", COLS / 2, 2.5, 100, "neutral"),
-    makeEnt("bot", "Simargl", COLS / 2, ROWS - 2.5, 100, "neutral"),
-    makeEnt("bot", "Mokoš", 2.5, ROWS / 2, 100, "neutral"),
-    makeEnt("bot", "Lada", COLS - 2.5, ROWS / 2, 100, "neutral"),
-    makeEnt("bot", "Morana", 5.5, 6.5, 100, "neutral"),
-    makeEnt("bot", "Jarilo", COLS - 5.5, 6.5, 100, "neutral"),
-    makeEnt("bot", "Svetovid", 5.5, ROWS - 6.5, 100, "neutral"),
-    makeEnt("bot", "Triglav", COLS - 5.5, ROWS - 6.5, 100, "neutral"),
-    makeEnt("healer", "Sava", 7.5, ROWS / 2, 80, "friend"),
-    makeEnt("healer", "Drava", COLS - 7.5, ROWS / 2, 80, "friend"),
-    makeEnt("enemy", "Void-1", 2.5, 8.5, 60, "foe"),
-    makeEnt("enemy", "Void-2", COLS - 2.5, 8.5, 60, "foe"),
-    makeEnt("enemy", "Void-3", 2.5, ROWS - 8.5, 60, "foe"),
-    makeEnt("enemy", "Void-4", COLS - 2.5, ROWS - 8.5, 60, "foe"),
-    makeEnt("enemy", "Void-5", 8.5, 4.5, 60, "foe"),
-    makeEnt("enemy", "Void-6", COLS - 8.5, 4.5, 60, "foe"),
-    makeEnt("enemy", "Void-7", COLS / 2, ROWS - 4.5, 60, "foe")
+    at("bot", "Perun", 100, "neutral"),
+    at("bot", "Veles", 100, "neutral"),
+    at("bot", "Svarog", 100, "neutral"),
+    at("bot", "Dažbog", 100, "neutral"),
+    at("bot", "Stribog", 100, "neutral"),
+    at("bot", "Simargl", 100, "neutral"),
+    at("bot", "Mokoš", 100, "neutral"),
+    at("bot", "Lada", 100, "neutral"),
+    at("bot", "Morana", 100, "neutral"),
+    at("bot", "Jarilo", 100, "neutral"),
+    at("bot", "Svetovid", 100, "neutral"),
+    at("bot", "Triglav", 100, "neutral"),
+    at("healer", "Sava", 80, "friend"),
+    at("healer", "Drava", 80, "friend"),
+    at("enemy", "Void-1", 60, "foe"),
+    at("enemy", "Void-2", 60, "foe"),
+    at("enemy", "Void-3", 60, "foe"),
+    at("enemy", "Void-4", 60, "foe"),
+    at("enemy", "Void-5", 60, "foe"),
+    at("enemy", "Void-6", 60, "foe"),
+    at("enemy", "Void-7", 60, "foe")
   ];
   // Walls: exactly 25% of the 13,824 possible positions, chosen at
   // random across the whole cube — a quarter of every level, on
-  // average. Only the spawn clearing and the cells characters stand
-  // in are kept empty; the count is exact regardless.
+  // average. No spawn clearing: characters appear afterwards, in
+  // whatever available positions the labyrinth leaves them.
   const cells = Array.from({ length: POSSIBLE_WALLS }, (_, i) => i);
   for (let i = cells.length - 1;i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -4600,25 +4705,13 @@ function resetGame(genderPref) {
     const cz = Math.floor(idx / (COLS * ROWS));
     const cy = Math.floor(idx / COLS) % ROWS;
     const cx = idx % COLS;
-    if (cz <= 1 && cx >= 11 && cx <= 13 && cy >= 11 && cy <= 13)
-      continue; // spawn clearing around the player and companion
-    if (!wallSpotClear(g, cx, cy, cz))
-      continue;
     placeWall(g, cx, cy, cz, false, 1, true); // age 1: already solid
   }
   rebuildWallIndex(g);
-  // Some characters begin the run up in the cube, on wall tops.
-  const elevated = g.ents.filter((e) => !e.companion &&
-    (e.kind === "enemy" || e.name === "Perun" || e.name === "Morana" ||
-     e.name === "Triglav" || e.name === "Sava"));
-  for (const e of elevated) {
-    const spot = freeCell(g, 5, true);
-    if (spot.z > 0) {
-      e.x = spot.x;
-      e.y = spot.y;
-      e.z = spot.z;
-    }
-  }
+  // Everyone appears at a random available position, random level —
+  // the player and the companion included. Some begin in free fall.
+  for (const e of [player, ...g.ents])
+    placeAtRandomSpawn(g, e);
   return g;
 }
 const cellKey = (cx, cy, cz) => cx + cy * COLS + cz * COLS * ROWS;
@@ -5539,7 +5632,9 @@ const BOT_AMBIENT = [
   "that wall just slid three lengths with me on it. free ride",
   "twenty-four levels and the gods still gossip on every one",
   "tap a wall, monk. access granted or denied — the labyrinth decides",
-  "red flash means it landed. blue glow means you're mending"
+  "red flash means it landed. blue glow means you're mending",
+  "woke up on level nineteen, falling. the labyrinth provides",
+  "everyone appears somewhere random now. check the minimap, monk"
 ];
 function damage(g, target, dmg, fromPlayer, emit) {
   if (!target.alive)
@@ -5636,7 +5731,7 @@ function update(g, dt, input, emit) {
   g.t += dt;
   g.healingNow = false;
   if (g.t >= g.tileAt) {
-    g.tileAt = g.t + 2.5;
+    g.tileAt = g.t + (RENDER_LITE ? 6 : 2.5); // fractal tiles evolve slower on weaker devices
     const list = ensureTiles();
     const idx = g.tileCursor % list.length;
     list[idx] = makeTile(idx, g.t * 0.35);
@@ -5763,22 +5858,12 @@ function update(g, dt, input, emit) {
   for (const e of g.ents) {
     if (!e.alive) {
       if (g.t >= e.respawnAt) {
-        if (e.companion) {
-          const spot = spotNearPlayer(g, 1.7);
-          e.x = spot.x;
-          e.y = spot.y;
-          e.z = spot.z;
-          emit("matrix", `${e.name} reappears at ${g.player.name}'s side.`, "system");
-        } else {
-          const pos = freeCell(g, 4, Math.random() < 0.3);
-          e.x = pos.x;
-          e.y = pos.y;
-          e.z = pos.z;
-        }
-        e.vz = 0;
-        e.grounded = true;
-        e.crouching = false;
-        e.crouchAmt = 0;
+        // Reappearance is a random available position on a random
+        // level for everyone — companion included — and may begin
+        // with a free fall.
+        placeAtRandomSpawn(g, e);
+        if (e.companion)
+          emit("matrix", `${e.name} reappears somewhere in the cube — level ${Math.floor(e.z) + 1}.`, "system");
         e.hp = e.maxHp;
         e.alive = true;
         e.relation = e.companion || e.kind === "healer" ? "friend" : e.kind === "enemy" ? "foe" : "neutral";
@@ -5858,16 +5943,23 @@ function update(g, dt, input, emit) {
         e.crouching = false;
         const pd = dist3(e.x, e.y, e.z, g.player.x, g.player.y, g.player.z);
         const flat = dist(e.x, e.y, g.player.x, g.player.y);
-        if (pd > 7) {
-          // Sealed away by shifting walls: the matrix puts the other
-          // half back where they belong.
+        if (pd <= 7)
+          e.apartAt = 0;
+        else if (!e.apartAt)
+          e.apartAt = g.t;
+        if (pd > 7 && g.t - e.apartAt > 30) {
+          // Kept apart by the shifting walls for half a minute: the
+          // matrix puts the other half back where they belong. (They
+          // still appear and reappear at random, like everyone.)
           burst(g, e.x, e.y, e.z + 0.5, IDENTITIES[e.gender].color, 14, 2);
           const spot = spotNearPlayer(g, 1.7);
           e.x = spot.x;
           e.y = spot.y;
           e.z = spot.z;
           e.vz = 0;
+          e.apartAt = 0;
           burst(g, e.x, e.y, e.z + 0.5, IDENTITIES[e.gender].color, 14, 2);
+          emit("matrix", `${e.name} returns to ${g.player.name}'s side.`, "system");
         } else if (flat > 1.8 || Math.abs(g.player.z - e.z) > 1.2) {
           aiMove(g, e, g.player.x - e.x, g.player.y - e.y, dt,
             pd > 4 ? 3.15 : 2.55, g.player);
@@ -6069,9 +6161,10 @@ function draw(ctx, g, w, h) {
   ctx.font = "14px ui-monospace, monospace";
   const glyphs = "01ⰃⰎⰀⰑⰋⰜ";
   const glyphBand = clamp(horizon, 60, h);
-  for (let x = 10;x < w; x += 30) {
-    const col = Math.floor(x / 30);
-    for (let i = 0;i < 2; i++) {
+  const glyphStep = RENDER_LITE ? 48 : 30;
+  for (let x = 10;x < w; x += glyphStep) {
+    const col = Math.floor(x / glyphStep);
+    for (let i = 0;i < (RENDER_LITE ? 1 : 2); i++) {
       const speed = 26 + (col * 7 + i * 13) % 5 * 9;
       const yy = (g.t * speed + col * 53 + i * 131) % (glyphBand + 30) - 15;
       ctx.fillStyle = `rgba(57,255,122,${0.1 + 0.05 * Math.sin(g.t + col + i)})`;
@@ -6103,7 +6196,7 @@ function draw(ctx, g, w, h) {
   // Wall blocks: each screen column collects every block the ray passes —
   // front faces, tops seen from above, undersides seen from below — then
   // paints near to far, skipping whatever nearer blocks already cover.
-  const colStep = w > 700 ? 3 : 2;
+  const colStep = RENDER_LITE ? (w > 700 ? 4 : 3) : (w > 700 ? 3 : 2);
   const cols = Math.ceil(w / colStep);
   const occluders = new Array(cols);
   const yAt = (z, d) => horizon + (ez - z) * focal / Math.max(0.05, d);
@@ -6539,7 +6632,7 @@ function draw(ctx, g, w, h) {
       ctx.textAlign = "center";
       ctx.fillStyle = "rgba(216,255,226,0.95)";
       ctx.shadowColor = "rgba(0,0,0,0.9)";
-      ctx.shadowBlur = 4;
+      ctx.shadowBlur = RENDER_LITE ? 0 : 4;
       ctx.fillText(e.name, p.sx, top - fontSize * 0.9);
       ctx.shadowBlur = 0;
       const bw = clamp(spriteW * 0.8, 26, 90);
@@ -6564,7 +6657,7 @@ function draw(ctx, g, w, h) {
     ctx.save();
     ctx.globalAlpha = 0.2 + 0.8 * remain;
     ctx.shadowColor = color;
-    ctx.shadowBlur = 18 * remain;
+    ctx.shadowBlur = RENDER_LITE ? 0 : 18 * remain;
     const orb = ctx.createRadialGradient(p.sx, cy, 0, p.sx, cy, r * 1.9);
     orb.addColorStop(0, "#fff7e0");
     orb.addColorStop(0.35, color);
@@ -6597,7 +6690,7 @@ function draw(ctx, g, w, h) {
     ctx.save();
     ctx.fillStyle = "rgba(255,176,46,0.85)";
     ctx.shadowColor = "#ffb02e";
-    ctx.shadowBlur = 6;
+    ctx.shadowBlur = RENDER_LITE ? 0 : 6;
     for (let i = access.idx; i < access.path.length; i++) {
       const node = access.path[i];
       const p = project(node.cx + 0.5, node.cy + 0.5);
@@ -6732,7 +6825,7 @@ function draw(ctx, g, w, h) {
   const as = Math.max(5, cell * 0.85);
   ctx.fillStyle = "#ffffff";
   ctx.shadowColor = stanceColor;
-  ctx.shadowBlur = 6;
+  ctx.shadowBlur = RENDER_LITE ? 0 : 6;
   ctx.beginPath();
   ctx.moveTo(pax + dirX * as, pay + dirY * as);
   ctx.lineTo(pax - dirY * as * 0.55 - dirX * as * 0.5, pay + dirX * as * 0.55 - dirY * as * 0.5);
@@ -6760,7 +6853,7 @@ function draw(ctx, g, w, h) {
     : "rgba(234,255,240,0.92)";
   ctx.lineWidth = lock ? 2.4 : 1.8;
   ctx.shadowColor = lock ? "#ffb02e" : stanceColor;
-  ctx.shadowBlur = 6;
+  ctx.shadowBlur = RENDER_LITE ? 0 : 6;
   ctx.beginPath();
   ctx.moveTo(cxp - 13, cyp);
   ctx.lineTo(cxp - 4, cyp);
@@ -6816,7 +6909,7 @@ function draw(ctx, g, w, h) {
   ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.shadowColor = "#ffb02e";
-  ctx.shadowBlur = g.ammo > 0 ? 16 : 0;
+  ctx.shadowBlur = g.ammo > 0 && !RENDER_LITE ? 16 : 0;
   ctx.strokeStyle = g.ammo > 0 ? "#ffb02e" : "rgba(255,255,255,0.25)";
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -6837,7 +6930,7 @@ function draw(ctx, g, w, h) {
   ctx.restore();
   ctx.strokeStyle = stanceColor;
   ctx.shadowColor = stanceColor;
-  ctx.shadowBlur = 14;
+  ctx.shadowBlur = RENDER_LITE ? 0 : 14;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(gunX, orbY, orbR * 0.62, 0, Math.PI * 2);
@@ -6878,8 +6971,8 @@ function welcomeMessages(g) {
   const me = IDENTITIES[g.gender];
   const other = IDENTITIES[otherGender(g.gender)];
   return [
-    { from: "matrix", text: `${me.name} ${me.symbol} enters the 24×24×24 cube, ${other.name} ${other.symbol} at ${me.pronoun === "she" ? "her" : "his"} side. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Tap a wall to access it: a path of movement and jumps onto its top, "Access granted" or "Access denied", overriding auto-approach and auto-aim. Damage flashes red, healing glows blue. The minimap shows your level. A quarter of the cube is wall; 5% of it changes every 12 seconds.`, kind: "system" },
-    { from: other.name, text: `battle first, ${me.name} — i follow when no enemy is in range. the ♀️♂️❔ switch swaps us, but switching kills you first`, kind: "bot" },
+    { from: "matrix", text: `${me.name} ${me.symbol} appears in the 24×24×24 cube at level ${levelOf(g.player)} — everyone appears and reappears at a random available position on a random level, never inside a wall, sometimes in free fall. ${other.name} ${other.symbol} is somewhere in the cube too. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Tap a wall to access it: a path of movement and jumps onto its top, "Access granted" or "Access denied", overriding auto-approach and auto-aim. Damage flashes red, healing glows blue. The minimap shows your level. A quarter of the cube is wall; 5% of it changes every 12 seconds.`, kind: "system" },
+    { from: other.name, text: `battle first, ${me.name} — i follow when no enemy is in range, wherever the cube dropped me. the ♀️♂️❔ switch swaps us, but switching kills you first`, kind: "bot" },
     { from: "Perun", text: `${me.name}. ally me or challenge me — your call`, kind: "bot" },
     { from: "Triglav", text: "seven violet ones, and they reappear. plasma hits twice as hard as fire. good luck", kind: "bot" }
   ];
@@ -6935,6 +7028,27 @@ function botReply(text, playerName) {
   var runRecorded = false;
   var deathStartedAt = null; // performance.now() when the death fade began
   var deathHintSecond = -1;
+  // Rendering resolution: on mobile (coarse pointer / small screen)
+  // the game renders at a lesser resolution and lite quality, and the
+  // scale adapts to the frame rate — stepping down if frames slip,
+  // back up if there is headroom. Desktop keeps full device pixels.
+  var coarsePointer = !!(window.matchMedia &&
+    window.matchMedia("(pointer: coarse)").matches);
+  var smallScreen = Math.min(window.screen.width || 9999,
+    window.screen.height || 9999) <= 820;
+  var mobileLike = coarsePointer || smallScreen ||
+    ((navigator.maxTouchPoints || 0) > 0 && window.innerWidth <= 1024);
+  var deviceScale = window.devicePixelRatio || 1;
+  var maxRenderScale = mobileLike ? Math.min(1.15, deviceScale)
+    : Math.min(2, deviceScale);
+  var minRenderScale = mobileLike ? 0.5 : 0.7;
+  var renderScale = mobileLike ? Math.min(1, maxRenderScale)
+    : maxRenderScale;
+  var viewW = 50;
+  var viewH = 50;
+  var frameMs = 16.7;
+  var adaptAt = performance.now();
+  RENDER_LITE = mobileLike;
 
   // Ammo pips.
   var pipsEl = $("ammoPips");
@@ -7027,7 +7141,7 @@ function botReply(text, playerName) {
     var clone = document.documentElement.cloneNode(true);
     var msgs = clone.querySelector("#chatMsgs");
     if (msgs) msgs.innerHTML = "";
-    ["chatPanel", "helpOverlay", "overOverlay", "statusPill", "bestText", "bestRuns", "deathBanner"].forEach(function (id) {
+    ["chatPanel", "helpOverlay", "overOverlay", "statusPill", "bestRuns", "deathBanner"].forEach(function (id) {
       var el = clone.querySelector("#" + id);
       if (el) el.setAttribute("hidden", "");
     });
@@ -7046,6 +7160,8 @@ function botReply(text, playerName) {
     });
     var companionClone = clone.querySelector("#companionText");
     if (companionClone) companionClone.textContent = "";
+    var bestClone = clone.querySelector("#bestText");
+    if (bestClone) { bestClone.textContent = ""; bestClone.style.visibility = "hidden"; }
     var crouchClone = clone.querySelector("#crouchBtn");
     if (crouchClone) crouchClone.setAttribute("aria-pressed", "false");
     var levelClone = clone.querySelector("#levelText");
@@ -7075,6 +7191,10 @@ function botReply(text, playerName) {
       "  heights**, enough to land **on top of a wall** and climb level by",
       "  level. Crouching halves your height. You may **crouch while jumping**",
       "  and **jump while crouched**.",
+      "- **Everyone appears at random:** you, your companion, the bots, the",
+      "  healers and the enemies all appear and reappear at a random",
+      "  available position on a random level — never inside a wall, but",
+      "  sometimes beginning in free fall.",
       "- **Auto-approach & auto-aim:** your character automatically approaches",
       "  and aims at the **nearest visible enemy within fire range** — violet",
       "  enemies only, **never a bot you challenged**. Your own controls",
@@ -7122,7 +7242,8 @@ function botReply(text, playerName) {
       "  turn your other half against you. **Switching kills the current",
       "  player** and the game restarts in the new shape. Your choice is",
       "  **remembered in the browser** (local storage).",
-      "- **Chat** with the bot players — they answer, warn and gossip.",
+      "- **Chat** with the bot players — they answer, warn and gossip, in a",
+      "  small notice-sized panel (scroll for older messages).",
       "- **Sound**: snare on fire, boom on impact, fretless bass while healing",
       "  (samples embedded in the file; toggle with the ♪ button or M).",
       "- Score grows by surviving and dissolving foes. **Death** is a super-loud",
@@ -7325,12 +7446,15 @@ function botReply(text, playerName) {
   turnEl.addEventListener("pointercancel", endTurn);
   turnEl.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
 
-  // Canvas sizing.
+  // Canvas sizing: the backing store is the view size times the
+  // render scale (lesser on mobile, adapted in the frame loop); the
+  // game always draws in CSS pixels, so taps and layout never notice.
   function resize() {
     var rect = wrap.getBoundingClientRect();
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.max(50, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(50, Math.floor(rect.height * dpr));
+    viewW = rect.width;
+    viewH = rect.height;
+    canvas.width = Math.max(50, Math.floor(viewW * renderScale));
+    canvas.height = Math.max(50, Math.floor(viewH * renderScale));
     canvas.style.width = rect.width + "px";
     canvas.style.height = rect.height + "px";
   }
@@ -7376,7 +7500,7 @@ function botReply(text, playerName) {
     $("crouchBtn").setAttribute("aria-pressed", game.player.crouching ? "true" : "false");
     if (sessionRuns.length > 0) {
       var best = $("bestText");
-      best.hidden = false;
+      best.style.visibility = "visible"; // its slot was always reserved
       best.textContent = "BEST " + sessionRuns[0].score;
     }
     var trapped = game.t < game.trappedUntil;
@@ -7455,7 +7579,8 @@ function botReply(text, playerName) {
   var hudAt = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    var dt = clamp((now - last) / 1000, 0, 0.05);
+    var intervalMs = now - last;
+    var dt = clamp(intervalMs / 1000, 0, 0.05);
     last = now;
     var manualAim = false;
     if (!game.over && keys.has("arrowleft")) { game.yaw -= 1.7 * dt; manualAim = true; }
@@ -7507,9 +7632,24 @@ function botReply(text, playerName) {
       }
       if (deathElapsed >= DEATH_MS) restartNow();
     }
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw(ctx, game, canvas.width / dpr, canvas.height / dpr);
+    // Adaptive rendering resolution: if frames slip below ~50fps,
+    // render smaller (and lite) until it runs smoothly; if there is
+    // clear headroom, climb back toward the device's cap.
+    if (intervalMs > 0 && intervalMs < 100)
+      frameMs = frameMs * 0.92 + intervalMs * 0.08;
+    if (now - adaptAt > 1800) {
+      adaptAt = now;
+      if (frameMs > 19.5 && renderScale > minRenderScale) {
+        renderScale = Math.max(minRenderScale, renderScale - 0.12);
+        RENDER_LITE = true;
+        resize();
+      } else if (frameMs < 11.5 && renderScale < maxRenderScale) {
+        renderScale = Math.min(maxRenderScale, renderScale + 0.06);
+        resize();
+      }
+    }
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+    draw(ctx, game, viewW, viewH);
     if (now - hudAt > 120) {
       hudAt = now;
       updateHud();
