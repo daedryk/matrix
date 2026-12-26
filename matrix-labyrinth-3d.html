@@ -335,7 +335,7 @@
 
       <div class="view-fill">
         <div class="view" id="viewWrap">
-          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view inside a 24 by 24 by 24 cube. Every character appears and reappears at a random available position on a random level, never inside a wall, sometimes beginning in free fall. You are Ruevit or Živa, and the other is your companion. Drag or use the TURN pad to look around; tap or click a wall to access it — your character auto-paths onto its top if a path of movement and jumps exists, saying Access granted, or Access denied if not, overriding auto-approach and auto-aim. Auto-aim and auto-approach otherwise engage the nearest visible enemy in fire range unless you take over, and autofire shoots. Damage flashes the view red; healing glows blue. Use the joystick to move, the triangle buttons below the TURN pad to jump and crouch, and ally and challenge spells on the nearest character. The minimap shows your level."></canvas>
+          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view inside a 24 by 24 by 24 cube. Every character appears and reappears at a random available position on a random level, never inside a wall, sometimes beginning in free fall. You are Ruevit or Živa, and the other is your companion. Drag or use the TURN pad to look around; tap or click a wall to access it — your character auto-paths onto its top if a path of movement and jumps exists, saying Access granted, or Access denied if not, overriding auto-approach and auto-aim. Auto-aim and auto-approach otherwise engage the nearest visible enemy in fire range unless you take over, and autofire shoots. Damage flashes the view red; healing glows blue. Use the joystick to move, the triangle buttons below the TURN pad to jump and crouch, and ally and challenge spells on the nearest character. The minimap shows your level. The twelve deity bots keep their natures: Perun high, Svarog middle, Veles low, Dažbog high, Stribog fast and riding sliding walls, Simargl arriving at battles, Mokoš low near healers, Lada and Jarilo pairing up, Morana stalking Jarilo, Svetovid facing threats instantly, Triglav roaming all levels."></canvas>
           <div class="status-pill" id="statusPill" hidden></div>
           <button type="button" class="death-banner" id="deathBanner" hidden aria-label="Restart now">
             <span class="death-title">SIGNAL DISSOLVED</span>
@@ -355,7 +355,7 @@
             <div class="overlay-card">
               <h2>How to play</h2>
               <ul>
-                <li>You are <b>Ruevit ♂️</b> or <b>Živa ♀️</b>, inside a <b>24×24×24 cube</b> — 24 levels high. <b>Look / turn</b> by dragging the view, with the <b>TURN pad</b> where the fire button used to be (right thumb; up/down tilts), or ← → arrow keys. <b>Move</b> with the left joystick — up is forward, sideways strafes — or WASD.</li>
+                <li>You are <b>Ruevit ♂️</b> or <b>Živa ♀️</b>, inside a <b>24×24×24 cube</b> — 24 levels high. <b>Look / aim</b> by dragging the view, with the <b>TURN pad</b> where the fire button used to be (right thumb; up/down tilts), or the <b>cursor keys</b> — all four aim: ← → turn, ↑ ↓ tilt up and down. <b>Move</b> with the left joystick — up is forward, sideways strafes — or WASD.</li>
                 <li><b>Jump 🔺 and crouch 🔻</b> with the buttons <b>below the TURN pad</b> (or <b>Space</b> and <b>C</b>). Everyone can do both — you, your companion, the bots, healers and enemies. A jump rises <b>1.5 wall heights</b>, enough to land <b>on top of a wall</b> and climb the labyrinth level by level. Crouching halves your height. You may <b>crouch while jumping</b>, and <b>jump while crouched</b>.</li>
                 <li><b>Everyone appears at random:</b> you, your companion, the bots, the healers and the enemies all <b>appear and reappear at a random available position on a random level</b> of the cube — <b>never inside a wall</b>, but sometimes with nothing underfoot, so a run or a return may begin in <b>free fall</b>.</li>
                 <li><b>Auto-approach &amp; auto-aim:</b> left to yourself, your character automatically <b>approaches</b> and <b>aims at</b> the <b>nearest visible enemy within fire range</b> (4 wall lengths) — violet enemies only, <b>never a bot you challenged</b>. Your own controls <b>override</b> them: touch the joystick and you walk where you please; turn the view and the aim is yours again.</li>
@@ -368,6 +368,7 @@
                 <li>You carry <b>12 fireballs</b>; one reloads every <b>1 second</b> while you are not shooting.</li>
                 <li><b>7 violet enemies</b> hunt everyone and <b>reappear</b> a few seconds after dissolving, somewhere random in the cube. Their <b>plasma does 32 damage — twice a fireball's peak</b> — so death is very possible now. <b>Blue healers</b> heal you on contact.</li>
                 <li><b>12 bots</b> roam the labyrinth, named for Slavic deities: Perun, Veles, Svarog, Dažbog, Stribog, Simargl, Mokoš, Lada, Morana, Jarilo, Svetovid and Triglav. They fight the violet ones on their own — ally or challenge them as you please. Your companion (Živa or Ruevit) makes thirteen bots in all.</li>
+                <li><b>The gods keep their natures.</b> Triglav's three heads own the vertical axis: <b>Perun</b> (sky, thunder) seeks the heights and strikes downward, <b>Svarog</b> (fire, the forge) holds the middle levels, <b>Veles</b> (earth, waters, the dead) keeps the depths and rises from below — and if all three ever share one level, the cube notices and the walls churn early. <b>Dažbog</b>, Svarog's son the sun, seeks high levels. <b>Stribog</b> the wind moves faster, jumps often, never crouches, and rides sliding walls. <b>Simargl</b>, the winged hound, paths toward whoever is fighting and arrives like a herald. <b>Mokoš</b> prefers the low levels, crouches often, and lingers near healers and the healing cube. <b>Lada</b> and <b>Jarilo</b>, the spring pair, seek each other when idle and pair up. <b>Morana</b>, winter and death, hunts the weakest and stalks Jarilo. <b>Svetovid</b>, four-faced, always knows where the nearest enemy is and turns to face threats instantly. <b>Triglav</b> roams all levels equally, and the other gods defer in his presence — they do not challenge each other near him. Same health, damage and firepower for every god: character, not power.</li>
                 <li><b>Ally spell</b> (Q) makes the nearest character (amber brackets) your friend — your hands and screen edge glow <span style="color:#39ff7a">green</span>. <b>Challenge spell</b> (E) makes them your enemy — you burn <span style="color:#ff3b4e">red</span>. Allies fight for you; challenged healers turn hostile.</li>
                 <li>The <b>♀️♂️❔ switch</b> in the HUD changes who you are: play as <b>Živa ♀️</b>, as <b>Ruevit ♂️</b>, or let <b>❔ fate decide</b> each run (key <b>G</b> toggles ♀️/♂️). Whoever you are not is your <b>companion bot</b> — Živa for Ruevit, Ruevit for Živa. <b>Battle is their priority</b> — they engage any enemy in range and only <b>follow you when idle</b>; if the shifting walls keep you apart too long, the matrix returns them to your side. Spells cannot turn your other half against you. <b>Switching kills the current player</b> and the game restarts in the new shape. It starts on <b>❔ Let fate decide</b>; a choice you make is <b>remembered in this browser</b> until <b>Clear memory</b> (below) forgets it.</li>
                 <li><b>Chat</b> with the bot players — they answer, warn and gossip, in a small notice-sized panel (scroll it for older messages). System messages announce wall shifts, traps and alliances.</li>
@@ -407,7 +408,7 @@
               <button type="button" class="ally-btn" id="allyBtn" aria-label="Cast ally spell on nearest character">ALLY</button>
               <button type="button" class="challenge-btn" id="challengeBtn" aria-label="Cast challenge spell on nearest character">CHALLENGE</button>
             </div>
-            <p class="keys-hint">drag / TURN pad to look · tap a wall to access it · WASD move · 🔺 Space jump · 🔻 C crouch · auto-aim + autofire engage foes · Q ally · E challenge · G switch ♀️/♂️</p>
+            <p class="keys-hint">drag / TURN pad / cursor keys to aim (←→ turn, ↑↓ tilt) · tap a wall to access it · WASD move · 🔺 Space jump · 🔻 C crouch · auto-aim + autofire engage foes · Q ally · E challenge · G switch ♀️/♂️</p>
           </div>
           <div class="turn-column">
             <div class="joystick turn-pad" id="turnPad" role="application" aria-label="Turning pad: push left or right to turn, up or down to tilt your view. Auto-aim and autofire engage the nearest visible enemy in fire range unless you are turning yourself.">
@@ -4468,6 +4469,26 @@ const IDENTITIES = {
   male: { name: "Ruevit", symbol: "♂️", color: "#ffb02e", pronoun: "he" }
 };
 const otherGender = (gender) => gender === "female" ? "male" : "female";
+// The twelve deity bots keep their mythological natures in behaviour
+// only — same health, damage and firepower for every god. `band` is
+// the range of feet heights (levels minus one) each god calls home:
+// Triglav's three heads own the vertical axis, Perun the heights,
+// Svarog the middle, Veles the depths; Dažbog the sun seeks high
+// levels, Mokoš and Morana keep low, Triglav roams all levels equally.
+const DEITIES = {
+  "Perun": { band: [17, 23] },
+  "Veles": { band: [0, 5] },
+  "Svarog": { band: [9, 14] },
+  "Dažbog": { band: [15, 22] },
+  "Stribog": { band: [5, 18], speed: 1.35, neverCrouch: true },
+  "Simargl": { band: [8, 15] },
+  "Mokoš": { band: [0, 6], crouchOften: true },
+  "Lada": { band: [3, 11] },
+  "Morana": { band: [0, 9] },
+  "Jarilo": { band: [3, 11] },
+  "Svetovid": { band: [7, 16] },
+  "Triglav": { band: [0, 23] }
+};
 const GENDER_KEY = "matrix-labyrinth-gender";
 function loadGenderPref() {
   try {
@@ -4499,6 +4520,22 @@ function makeEnt(kind, name, x, y, hp, relation) {
     wanderAt: 0,
     tx: x,
     ty: y,
+    tz: 0, // wander goal height: each god seeks their own levels
+    targetId: null, // sticky combat target (Svetovid never sticks)
+    targetUntil: 0,
+    rodeUntil: 0, // Stribog: just rode a sliding wall
+    stuckX: x,
+    stuckY: y,
+    stuckZ: 0,
+    stuckAt: 0,
+    detourUntil: 0,
+    stepNode: null, // next standing spot on the way up or down
+    stepPath: [], // further standing spots, planned locally
+    stepAt: 0,
+    lingering: false, // arrived at a wander goal: inhabit it a while
+    heraldGoal: null, // Simargl: the battle he has committed to
+    roamCycle: 0, // Triglav: which third of the cube he roams next
+    planAt: 0, // next route planning allowed (staggered across gods)
     faceX: 0,
     faceY: 1,
     z: 0, // feet height, in wall heights; level = floor(z) + 1
@@ -4591,6 +4628,19 @@ function placeAtRandomSpawn(g, e) {
   e.z = spot.z;
   e.tx = spot.x;
   e.ty = spot.y;
+  e.tz = spot.z;
+  e.targetId = null;
+  e.engaged = false;
+  e.detourUntil = 0;
+  e.stepNode = null;
+  e.stepPath = [];
+  e.lingering = false;
+  e.heraldGoal = null;
+  e.wanderAt = 0;
+  e.stuckX = spot.x;
+  e.stuckY = spot.y;
+  e.stuckZ = spot.z;
+  e.stuckAt = g.t + 2.5;
   e.vz = 0;
   e.grounded = false; // may begin with a free fall
   e.supportWall = null;
@@ -4657,6 +4707,11 @@ function resetGame(genderPref) {
     healAt: -9, // last healing received: the viewport glows blue
     access: null, // tap-a-wall auto path, overriding auto-approach/aim
     accessMsg: null, // { text, granted, until } for the status pill
+    lastFight: null, // where shots were last fired: Simargl the herald paths there
+    triadTogether: false, // Perun, Svarog and Veles sharing one level
+    theophanyAt: -99, // last early wall churn from their convergence
+    heraldAt: -99, // last time Simargl announced his arrival
+    moranaAt: -99, // last time Morana announced her stalk of Jarilo
     moving: false
   };
   // Your companion, 12 bots named for Slavic deities, 2 healers,
@@ -4804,8 +4859,16 @@ function balanceWalls(g, avoid = null) {
 // its own level, carrying whoever stands on it.
 function startWallMove(g, emit, announce = true) {
   const normal = g.walls.filter((w) => !w.cube && !w.moving);
-  for (let attempt = 0;attempt < 40 && normal.length > 0; attempt++) {
-    const w = pick(normal);
+  // Stribog the wind rides sliding walls: when he stands on one, the
+  // labyrinth often chooses that very wall to slide, carrying him.
+  const stribog = g.ents.find((e) => e.name === "Stribog" && e.alive);
+  const ridden = stribog && stribog.grounded && stribog.supportWall &&
+    !stribog.supportWall.cube && !stribog.supportWall.moving &&
+    Math.random() < 0.8 ? stribog.supportWall : null;
+  for (let attempt = 0;attempt < 48 && normal.length > 0; attempt++) {
+    // Several tries for Stribog's wall, in different directions,
+    // before the labyrinth chooses a wall at random.
+    const w = attempt < 8 && ridden ? ridden : pick(normal);
     const dir = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]);
     const len = 1 + Math.floor(rand(0, 4)); // 1 to 4 wall lengths
     let clear = true;
@@ -4874,7 +4937,7 @@ function updateMovingWalls(g, dt) {
     }
   }
 }
-function shiftWalls(g, emit) {
+function shiftWalls(g, emit, reason = null) {
   // 5% of the labyrinth changes randomly: WALL_CHANGE walls dissolve
   // and the same number rise in other random positions — never back
   // into a just-vacated cell — so exactly 25% of possible walls stand
@@ -4887,11 +4950,26 @@ function shiftWalls(g, emit) {
   addRandomWalls(g, gone.length, avoid);
   balanceWalls(g, avoid);
   // Sometimes, as before, one wall also slides 1 to 4 wall lengths.
-  const slid = Math.random() < 0.38 ? startWallMove(g, emit, false) : 0;
+  // If Stribog the wind stands on a wall, it almost always slides —
+  // and it is usually his wall, carrying him (see startWallMove).
+  const stribog = g.ents.find((e) => e.name === "Stribog" && e.alive);
+  const windRiding = stribog && stribog.grounded && stribog.supportWall &&
+    !stribog.supportWall.cube;
+  const slid = Math.random() < (windRiding ? 0.9 : 0.38)
+    ? startWallMove(g, emit, false) : 0;
   emit("matrix",
+    (reason ? reason + " " : "") +
     "The labyrinth changes: 5% reshuffled, still 25% walls." +
     (slid ? ` One wall slides ${slid} wall length${slid > 1 ? "s" : ""}.` : ""),
     "system");
+}
+// One wall change, on schedule or early: the 12-second clock restarts,
+// and a granted access path replans against the new labyrinth.
+function doShift(g, emit, reason = null) {
+  g.nextShiftAt = g.t + SHIFT_EVERY;
+  shiftWalls(g, emit, reason);
+  if (g.access && g.player.grounded)
+    replanAccess(g, emit, false);
 }
 function trapInCube(g, emit) {
   const pcx = clamp(Math.floor(g.player.x), 1, COLS - 2);
@@ -4972,7 +5050,10 @@ function castSpell(g, spell, emit) {
     emit(target.name, target.kind === "healer" ? "you challenge a healer? then no more mercy" : pick(["so be it. come and try", "challenge accepted!", "red suits you. briefly."]), "bot");
   }
 }
-function shoot(g, from, tx, ty, tz, kind, mode, dmg, speed = 5.8) {
+function shoot(g, from, tx, ty, tz, kind, mode, dmg, speed = 5.8, huntId = null) {
+  // Someone is fighting here: Simargl the winged hound will path to it.
+  if (from.name !== "Simargl")
+    g.lastFight = { x: tx, y: ty, z: tz, at: g.t, fromId: from.id };
   const ox = from.x;
   const oy = from.y;
   const oz = chestZ(from);
@@ -4989,7 +5070,9 @@ function shoot(g, from, tx, ty, tz, kind, mode, dmg, speed = 5.8) {
     vz: dz / len * speed,
     kind,
     mode,
+    huntId, // Morana's prey: the one character this shot can find
     fromId: from.id,
+    fromName: from.name,
     fromPlayer: from.kind === "player",
     dmg,
     travelled: 0.45,
@@ -5636,7 +5719,22 @@ const BOT_AMBIENT = [
   "woke up on level nineteen, falling. the labyrinth provides",
   "everyone appears somewhere random now. check the minimap, monk"
 ];
-function damage(g, target, dmg, fromPlayer, emit) {
+// Each god speaks their nature, sometimes.
+const DEITY_LINES = {
+  "Perun": ["the heights are mine. thunder rolls downhill here", "look up, monk. i strike from above"],
+  "Veles": ["the depths remember everything. come down and see", "earth, waters, the dead — my levels, all of them low"],
+  "Svarog": ["the forge holds the middle. neither sky nor grave", "fire is patient. i keep the centre levels"],
+  "Dažbog": ["the sun climbs, so do i. high levels, bright walls", "father Svarog forged me; the heights are my road"],
+  "Stribog": ["wind! no crouching, only running and riding walls", "that wall slid and i rode it. obviously"],
+  "Simargl": ["someone is fighting. the herald is already on his way", "wings between worlds, monk. i arrive where it burns"],
+  "Mokoš": ["low and damp and patient. the healers know me", "i crouch by the healing light. earth keeps what it loves"],
+  "Lada": ["Jarilo is somewhere green. i'll find him", "spring pairs up, monk. it's the season's law"],
+  "Morana": ["winter hunts the weakest first. then Jarilo", "cold corners, quiet steps. spring should worry"],
+  "Jarilo": ["Lada is near, i can feel the green returning", "Morana stalks me, but spring always comes back"],
+  "Svetovid": ["four faces, monk. i already know where the nearest violet one is", "no ambushes. i face every threat the instant it exists"],
+  "Triglav": ["three heads, three worlds, all twenty-four levels mine to roam", "Perun high, Svarog mid, Veles low — and i am all of them"]
+};
+function damage(g, target, dmg, fromPlayer, emit, attackerName = null) {
   if (!target.alive)
     return;
   target.hp -= dmg;
@@ -5671,6 +5769,10 @@ function damage(g, target, dmg, fromPlayer, emit) {
     }
   } else if (target.companion) {
     emit("matrix", `${target.name} dissolved — ${g.player.name} is alone until ${IDENTITIES[target.gender].pronoun} reappears.`, "system");
+  } else if (attackerName === "Morana" && target.name === "Jarilo") {
+    // The old story, told by the labyrinth: winter takes spring.
+    emit("matrix", "Morana takes Jarilo — winter takes spring. He will reappear.", "system");
+    emit("Jarilo", "cold… tell Lada i'll be back with the green", "bot");
   } else {
     emit("matrix", `${target.name} dissolved and will reappear.`, "system");
   }
@@ -5689,9 +5791,450 @@ function spotNearPlayer(g, radius) {
   }
   return { x: g.player.x, y: g.player.y, z: g.player.z };
 }
+// --- The gods' natures -----------------------------------------------------
+// Behaviour only: where each god goes, whom they seek, how they move.
+// Health, damage, firepower and sounds are untouched.
+function deityOf(e) {
+  return e.kind === "bot" && !e.companion ? DEITIES[e.name] || null : null;
+}
+function botNamed(g, name) {
+  return g.ents.find((e) => e.name === name && e.alive) || null;
+}
+function faceToward(e, x, y) {
+  const flat = dist(e.x, e.y, x, y);
+  if (flat > 0.05) {
+    e.faceX = (x - e.x) / flat;
+    e.faceY = (y - e.y) / flat;
+  }
+}
+// Standable feet heights in one column: the floor, and wall tops with
+// empty air above them.
+function columnStandables(g, cx, cy) {
+  const out = [];
+  if (standableAt(g, cx, cy, 0))
+    out.push(0);
+  const list = g.wallColumns.get(cx + cy * COLS) || [];
+  for (const w of list) {
+    const z = w.cz + 1;
+    if (!w.moving && z < LEVELS && standableAt(g, cx, cy, z))
+      out.push(z);
+  }
+  return out;
+}
+// A standing spot inside a god's home band of levels — on a wall top,
+// or on the floor for the low gods. Triglav's band is the whole cube,
+// so his spots fall on all levels equally.
+function bandSpot(g, band) {
+  for (let i = 0;i < 90; i++) {
+    if (band[0] === 0 && Math.random() < 0.35) {
+      const cx = Math.floor(rand(0, COLS));
+      const cy = Math.floor(rand(0, ROWS));
+      if (standableAt(g, cx, cy, 0))
+        return { x: cx + 0.5, y: cy + 0.5, z: 0 };
+      continue;
+    }
+    const w = pick(g.walls);
+    if (!w || w.cube || w.moving)
+      continue;
+    const z = w.cz + 1;
+    if (z < band[0] || z > band[1] || z >= LEVELS)
+      continue;
+    if (standableAt(g, w.cx, w.cy, z))
+      return { x: w.cx + 0.5, y: w.cy + 0.5, z };
+  }
+  const pos = freeCell(g);
+  return { x: pos.x, y: pos.y, z: clamp(pos.z, band[0], band[1]) };
+}
+// Plan a short route of standing spots toward a goal: a bounded
+// best-first search over the same transitions the tap-a-wall path
+// uses, stopping a few levels up or down, or nearer the goal. Cheap
+// enough for twelve gods, and it escapes the pockets that trap a
+// purely greedy climb.
+function planSteps(g, a, gx, gy, gz) {
+  const has = (cx, cy, cz) =>
+    cx >= 0 && cy >= 0 && cz >= 0 && cx < COLS && cy < ROWS &&
+    cz < LEVELS && wallInCell(g, cx, cy, cz);
+  const keyOf = (cx, cy, z) => cx + cy * COLS + z * COLS * ROWS;
+  const dzGoal = gz - a.z;
+  const heur = (n) => {
+    let h = dist(gx, gy, n.cx + 0.5, n.cy + 0.5) * 0.3;
+    if (dzGoal > 0.5)
+      h += Math.max(0, gz - n.z) * 0.5 - (n.z - a.z) * 1.2;
+    else if (dzGoal < -0.5)
+      h += Math.abs(n.z - gz) * 0.9;
+    else
+      h += Math.abs(n.z - gz) * 1.3;
+    return h;
+  };
+  const satisfied = (n) => {
+    if (dzGoal > 0.5)
+      return n.z >= Math.min(gz, a.z + 6);
+    if (dzGoal < -0.5)
+      return n.z <= Math.max(gz, a.z - 5);
+    return dist(gx, gy, n.cx + 0.5, n.cy + 0.5) < 2 &&
+      Math.abs(n.z - gz) <= 0.5;
+  };
+  const start = { cx: a.cx, cy: a.cy, z: a.z };
+  const came = new Map();
+  const seen = new Set([keyOf(a.cx, a.cy, a.z)]);
+  const open = [{ n: start, p: heur(start) }];
+  let expansions = 0;
+  let best = start;
+  let bestH = heur(start);
+  let found = null;
+  while (open.length > 0 && expansions < 220) {
+    let bi = 0;
+    for (let i = 1;i < open.length; i++)
+      if (open[i].p < open[bi].p)
+        bi = i;
+    const n = open.splice(bi, 1)[0].n;
+    expansions += 1;
+    const h = heur(n);
+    if (h < bestH) {
+      bestH = h;
+      best = n;
+    }
+    if (n !== start && satisfied(n)) {
+      found = n;
+      break;
+    }
+    for (let dy = -2;dy <= 2; dy++) {
+      for (let dx = -2;dx <= 2; dx++) {
+        if (dx === 0 && dy === 0)
+          continue;
+        const cx = n.cx + dx;
+        const cy = n.cy + dy;
+        if (cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS)
+          continue;
+        let land = -1;
+        const cands = new Set();
+        for (const z of columnStandables(g, cx, cy)) {
+          if (z < n.z)
+            land = z;
+          else if (z === n.z || z === n.z + 1)
+            cands.add(z);
+        }
+        if (land >= 0)
+          cands.add(land);
+        for (const z of cands) {
+          if (dzGoal > 0.5 && z < a.z - 1)
+            continue; // climbing: never plan a fall of more than one
+          const k = keyOf(cx, cy, z);
+          if (seen.has(k))
+            continue;
+          const edge = accessTransition(has, n, cx, cy, z);
+          if (!edge)
+            continue;
+          seen.add(k);
+          const node = { cx, cy, z };
+          came.set(k, {
+            from: keyOf(n.cx, n.cy, n.z), node,
+            jump: edge.jump, len: Math.hypot(dx, dy)
+          });
+          open.push({ n: node, p: heur(node) + Math.random() * 0.05 });
+        }
+      }
+    }
+  }
+  const target = found || best;
+  if (target === start)
+    return [];
+  const path = [];
+  let k = keyOf(target.cx, target.cy, target.z);
+  while (came.has(k)) {
+    const c = came.get(k);
+    path.push({
+      x: c.node.cx + 0.5, y: c.node.cy + 0.5, z: c.node.z,
+      jump: c.jump, len: c.len
+    });
+    k = c.from;
+  }
+  return path.reverse();
+}
+// Seek a point in the cube, climbing or descending level by level.
+// Each step is a standing spot the body can truly reach from the
+// current one — the same transition check the tap-a-wall path uses —
+// so Perun gains the heights wall top by wall top, Veles sinks to
+// the depths, Svarog returns to the middle, and the spring pair find
+// each other across levels. When no step up exists nearby, the god
+// explores sideways at their level and tries again.
+function aiSeek(g, e, gx, gy, gz, dt, speed, depth = 0) {
+  const dz = gz - e.z;
+  const flatGoal = dist(e.x, e.y, gx, gy);
+  if (Math.abs(dz) <= 0.5 && flatGoal < 2.2) {
+    e.stepNode = null;
+    e.stepPath = [];
+    aiMove(g, e, gx - e.x, gy - e.y, dt, speed, { x: gx, y: gy, z: gz });
+    return;
+  }
+  if (e.stepNode && g.t >= e.stepAt) {
+    e.stepNode = null; // the step took too long: plan afresh
+    e.stepPath = [];
+  }
+  if (e.stepNode) {
+    const step = e.stepNode;
+    const flatStep = dist(e.x, e.y, step.x, step.y);
+    if (e.grounded && flatStep < 0.42 && Math.abs(e.z - step.z) < 0.6) {
+      e.stepNode = e.stepPath.shift() || null;
+      e.stepAt = g.t + 2.5;
+      if (e.stepNode) {
+        aiSeek(g, e, gx, gy, gz, dt, speed, depth + 1);
+        return;
+      }
+    } else if (e.grounded && e.z < step.z - 1.5) {
+      e.stepNode = null; // fell well below the step: plan afresh
+      e.stepPath = [];
+    } else {
+      // Follow the step the way the player's access path does: jump
+      // early, fold mid-jump, and match air speed to the landing so
+      // the god settles on the wall top instead of overshooting it.
+      const deity = deityOf(e);
+      const effSpeed = step.jump ? Math.max(speed, 2.2) : speed;
+      if (step.jump && e.grounded &&
+          flatStep <= clamp(step.len * 0.98, 0.95, 2.05)) {
+        if (tryJump(g, e) && !(deity && deity.neverCrouch))
+          e.crouching = true;
+      }
+      if (!e.grounded && step.jump && !(deity && deity.neverCrouch))
+        e.crouching = true;
+      let scale = 1;
+      if (!e.grounded && step.jump) {
+        const disc = e.vz * e.vz + 2 * GRAVITY * (e.z - step.z);
+        const tLand = disc < 0 ? 0.3 :
+          clamp((e.vz + Math.sqrt(disc)) / GRAVITY, 0.12, 1.4);
+        scale = clamp(flatStep / tLand / effSpeed, 0.12, 1);
+      } else if (e.grounded && !step.jump && flatStep < 0.4) {
+        scale = clamp(flatStep / 0.4, 0.25, 1);
+      }
+      moveEnt(g, e, step.x - e.x, step.y - e.y, dt, effSpeed, scale);
+      return;
+    }
+  }
+  if (!e.grounded) {
+    aiMove(g, e, gx - e.x, gy - e.y, dt, speed, null);
+    return;
+  }
+  const a = {
+    cx: clamp(Math.floor(e.x), 0, COLS - 1),
+    cy: clamp(Math.floor(e.y), 0, ROWS - 1),
+    z: clamp(Math.round(e.z), 0, LEVELS - 1)
+  };
+  if (!standableAt(g, a.cx, a.cy, a.z)) {
+    aiMove(g, e, gx - e.x, gy - e.y, dt, speed, { x: gx, y: gy, z: gz });
+    return;
+  }
+  if (g.t < e.planAt) {
+    aiMove(g, e, gx - e.x, gy - e.y, dt, speed, null);
+    return;
+  }
+  e.planAt = g.t + rand(0.05, 0.4);
+  const path = planSteps(g, a, gx, gy, gz);
+  if (path.length > 0) {
+    e.stepPath = path;
+    e.stepNode = e.stepPath.shift();
+    e.stepAt = g.t + 2.5;
+    if (depth < 6)
+      aiSeek(g, e, gx, gy, gz, dt, speed, depth + 1);
+    return;
+  }
+  aiMove(g, e, gx - e.x, gy - e.y, dt, speed, { x: gx, y: gy, z: gz });
+}
+// Seek, with a detour if the walls have wedged the god in place.
+function aiIntentMove(g, e, gx, gy, gz, dt, speed) {
+  if (g.t < e.detourUntil) {
+    aiSeek(g, e, e.tx, e.ty, e.tz, dt, speed);
+    return;
+  }
+  aiSeek(g, e, gx, gy, gz, dt, speed);
+  if (g.t >= e.stuckAt) {
+    if (dist3(e.x, e.y, e.z, e.stuckX, e.stuckY, e.stuckZ) < 0.35 &&
+        dist3(e.x, e.y, e.z, gx, gy, gz) > 1.2) {
+      const deity = deityOf(e);
+      const pos = bandSpot(g, deity ? deity.band : [0, 12]);
+      e.tx = pos.x;
+      e.ty = pos.y;
+      e.tz = pos.z;
+      e.detourUntil = g.t + 2;
+      e.stepNode = null;
+      e.stepPath = [];
+      tryJump(g, e);
+    }
+    e.stuckX = e.x;
+    e.stuckY = e.y;
+    e.stuckZ = e.z;
+    e.stuckAt = g.t + 2.5;
+  }
+}
+// What a god does when no enemy is in reach: their nature. Returns a
+// goal point and how to inhabit it. `target` is the nearest foe, for
+// the gods whose nature is to hunt (Svetovid, Morana without Jarilo).
+function deityIntent(g, e, target, emit) {
+  const deity = deityOf(e);
+  const band = deity.band;
+  const wander = (speed) => {
+    // A god commits to a spot in their band — climbing twenty levels
+    // takes a while — then inhabits it before roaming on. This is
+    // what keeps Perun high, Svarog mid, Veles low, and Triglav's
+    // time spread across all levels rather than pooled at the floor.
+    const dGoal = dist3(e.x, e.y, e.z, e.tx, e.ty, e.tz);
+    if (e.lingering && g.t < e.wanderAt && dGoal < 1.6)
+      return { x: e.tx, y: e.ty, z: e.tz, speed: 0.6, linger: true };
+    if (dGoal < 0.9 && !e.lingering && g.t < e.wanderAt) {
+      e.lingering = true;
+      e.wanderAt = g.t + (e.name === "Stribog" ? rand(2, 5) : rand(4, 9));
+      return { x: e.tx, y: e.ty, z: e.tz, speed: 0.6, linger: true };
+    }
+    if (g.t >= e.wanderAt || dGoal < 0.9) {
+      // Triglav roams all levels equally: his goals cycle through
+      // the low, middle and high thirds of the cube in turn.
+      const goalBand = e.name === "Triglav"
+        ? [[0, 7], [8, 15], [16, 23]][e.roamCycle++ % 3] : band;
+      const pos = bandSpot(g, goalBand);
+      e.tx = pos.x;
+      e.ty = pos.y;
+      e.tz = pos.z;
+      e.lingering = false;
+      e.wanderAt = g.t + (e.name === "Stribog" ? rand(8, 14) : rand(20, 35));
+    }
+    return { x: e.tx, y: e.ty, z: e.tz, speed };
+  };
+  if (e.name === "Stribog") {
+    // The wind: ride a sliding wall if one carries him, chase one
+    // sliding nearby, otherwise race between wall tops.
+    if (e.grounded && e.supportWall && e.supportWall.moving) {
+      e.rodeUntil = g.t + 0.7;
+      return { x: e.x, y: e.y, z: e.z, speed: 0, riding: true };
+    }
+    const sliding = g.movingWalls[0];
+    if (sliding && dist3(e.x, e.y, e.z,
+        sliding.x + 0.5, sliding.y + 0.5, sliding.cz + 1) < 6)
+      return {
+        x: sliding.x + 0.5, y: sliding.y + 0.5, z: sliding.cz + 1,
+        speed: 2.1
+      };
+    return wander(2.0);
+  }
+  if (e.name === "Simargl") {
+    // The winged hound paths toward whoever is fighting, and arrives
+    // at battles like a herald. He commits to one battle until he
+    // reaches it, rather than veering after every new shot.
+    const fight = g.lastFight;
+    if (!e.heraldGoal && fight && g.t - fight.at < 25 &&
+        fight.fromId !== e.id)
+      e.heraldGoal = { x: fight.x, y: fight.y, z: fight.z, at: g.t };
+    if (e.heraldGoal && g.t - e.heraldGoal.at < 35) {
+      const goal = e.heraldGoal;
+      const d = dist3(e.x, e.y, e.z, goal.x, goal.y, goal.z);
+      if (d < 2 && g.t - g.heraldAt > 45) {
+        g.heraldAt = g.t;
+        emit("Simargl", "the herald arrives. fight on, gods", "bot");
+      }
+      if (d < 1.4 && g.t - goal.at > 6)
+        e.heraldGoal = null; // arrived and witnessed: free to roam
+      return {
+        x: goal.x, y: goal.y, z: goal.z,
+        speed: d < 2 ? 0.7 : 1.75, linger: d < 1.4
+      };
+    }
+    e.heraldGoal = null;
+    return wander(1.35);
+  }
+  if (e.name === "Mokoš") {
+    // Earth and moisture: low levels, lingering near healers — and
+    // near the healing cube while it holds the player.
+    if (g.t < g.trappedUntil) {
+      const dx = e.x - g.player.x;
+      const dy = e.y - g.player.y;
+      const flat = Math.hypot(dx, dy) || 1;
+      return {
+        x: clamp(g.player.x + dx / flat * 2.4, 0.5, COLS - 0.5),
+        y: clamp(g.player.y + dy / flat * 2.4, 0.5, ROWS - 0.5),
+        z: clamp(g.player.z, band[0], band[1]),
+        speed: 1.3, linger: flat < 3, faceEnt: g.player
+      };
+    }
+    let healer = null;
+    let healerD = 1 / 0;
+    for (const cand of g.ents) {
+      if (cand.kind !== "healer" || !cand.alive || cand.relation === "foe")
+        continue;
+      const d = dist3(e.x, e.y, e.z, cand.x, cand.y, cand.z);
+      if (d < healerD) {
+        healerD = d;
+        healer = cand;
+      }
+    }
+    if (healer)
+      return {
+        x: healer.x, y: healer.y,
+        z: clamp(healer.z, band[0], band[1]),
+        speed: 1.3, linger: healerD < 1.7, faceEnt: healer
+      };
+    return wander(1.15);
+  }
+  if (e.name === "Lada" || e.name === "Jarilo") {
+    // The spring pair seek each other when idle and pair up, circling
+    // one another — and if one is in battle, the other comes.
+    const partner = botNamed(g, e.name === "Lada" ? "Jarilo" : "Lada");
+    if (partner) {
+      const d = dist3(e.x, e.y, e.z, partner.x, partner.y, partner.z);
+      if (d < 3 && !partner.engaged) {
+        const angle = g.t * 0.4 + (e.name === "Lada" ? 0 : Math.PI);
+        return {
+          x: clamp(partner.x + Math.cos(angle) * 1.35, 0.5, COLS - 0.5),
+          y: clamp(partner.y + Math.sin(angle) * 1.35, 0.5, ROWS - 0.5),
+          z: partner.z, speed: 1.15, faceEnt: partner
+        };
+      }
+      return {
+        x: partner.x, y: partner.y, z: partner.z,
+        speed: 1.65, faceEnt: partner
+      };
+    }
+    return wander(1.2);
+  }
+  if (e.name === "Morana") {
+    // Winter stalks Jarilo — unless Triglav is near, in whose
+    // presence no god challenges another; then she only shadows him.
+    const jarilo = botNamed(g, "Jarilo");
+    if (jarilo) {
+      const triglav = botNamed(g, "Triglav");
+      const deferred = triglav &&
+        (dist3(e.x, e.y, e.z, triglav.x, triglav.y, triglav.z) < 6 ||
+         dist3(jarilo.x, jarilo.y, jarilo.z,
+           triglav.x, triglav.y, triglav.z) < 6);
+      const d = dist3(e.x, e.y, e.z, jarilo.x, jarilo.y, jarilo.z);
+      if (deferred && d < 3.2) {
+        const dx = e.x - jarilo.x;
+        const dy = e.y - jarilo.y;
+        const flat = Math.hypot(dx, dy) || 1;
+        return {
+          x: clamp(jarilo.x + dx / flat * 3.2, 0.5, COLS - 0.5),
+          y: clamp(jarilo.y + dy / flat * 3.2, 0.5, ROWS - 0.5),
+          z: jarilo.z, speed: 1.2, stalk: true, faceEnt: jarilo
+        };
+      }
+      return {
+        x: jarilo.x, y: jarilo.y, z: jarilo.z,
+        speed: 1.8, stalk: d < 7, faceEnt: jarilo
+      };
+    }
+    if (target)
+      return { x: target.x, y: target.y, z: target.z, speed: 1.5 };
+    return wander(1.2);
+  }
+  if (e.name === "Svetovid" && target) {
+    // Four-faced: he always knows where the nearest enemy is.
+    return { x: target.x, y: target.y, z: target.z, speed: 1.5 };
+  }
+  // Perun, Veles, Svarog, Dažbog, Triglav, and Svetovid at peace:
+  // roam the levels that are theirs.
+  return wander(e.name === "Triglav" ? 1.6 : 1.55);
+}
 // NPC locomotion with the same body as the player: jump onto a wall that
 // blocks the way (or up toward a target above), crouch in a fight —
-// sometimes mid-jump, sometimes jumping folded.
+// sometimes mid-jump, sometimes jumping folded. Stribog never crouches,
+// not even folded; Mokoš folds readily.
 function aiMove(g, e, dx, dy, dt, speed, target = null) {
   const len = Math.hypot(dx, dy);
   if (len < 0.01)
@@ -5703,7 +6246,10 @@ function aiMove(g, e, dx, dy, dt, speed, target = null) {
     const targetAbove = target && target.z > e.z + 0.45 &&
       dist(e.x, e.y, target.x, target.y) < 2.3;
     if (blocked || targetAbove) {
-      if (Math.random() < 0.3)
+      const deity = deityOf(e);
+      const foldChance = deity && deity.neverCrouch ? 0
+        : deity && deity.crouchOften ? 0.55 : 0.3;
+      if (Math.random() < foldChance)
         e.crouching = true; // jump folded, sometimes
       tryJump(g, e);
     }
@@ -5712,12 +6258,20 @@ function aiMove(g, e, dx, dy, dt, speed, target = null) {
 }
 function aiCombatBody(g, e, dt, foeDist) {
   // In a fight everyone hops and folds: jump, crouch, crouch mid-jump.
+  // Stribog jumps far more and never crouches; Mokoš stays folded.
   if (foeDist > FIREBALL_RANGE + 1)
     return;
-  if (e.grounded && Math.random() < dt * 0.22)
+  const deity = deityOf(e);
+  const jumpRate = deity && deity.neverCrouch ? 0.85 : 0.22;
+  if (e.grounded && Math.random() < dt * jumpRate)
     tryJump(g, e);
+  if (deity && deity.neverCrouch) {
+    e.crouching = false;
+    return;
+  }
   if (g.t >= e.crouchAt && Math.random() < dt * 0.5) {
-    e.crouching = !e.crouching;
+    e.crouching = deity && deity.crouchOften
+      ? Math.random() < 0.78 : !e.crouching;
     e.crouchAt = g.t + rand(0.8, 1.8);
   }
 }
@@ -5747,14 +6301,25 @@ function update(g, dt, input, emit) {
     balanceWalls(g);
   }
   updateMovingWalls(g, dt);
-  if (g.t >= g.nextShiftAt) {
-    g.nextShiftAt = g.t + SHIFT_EVERY;
-    shiftWalls(g, emit);
-    // The labyrinth changed under the granted path: replan it, or the
-    // access is denied after all.
-    if (g.access && g.player.grounded)
-      replanAccess(g, emit, false);
+  if (g.t >= g.nextShiftAt)
+    doShift(g, emit);
+  // Triglav's three heads: if Perun, Svarog and Veles converge on one
+  // level, the cube notices — the walls churn early, as if the three
+  // worlds briefly share a single face.
+  const triad = ["Perun", "Svarog", "Veles"]
+    .map((name) => g.ents.find((e) => e.name === name && e.alive));
+  const together = triad.every((e) => e) &&
+    levelOf(triad[0]) === levelOf(triad[1]) &&
+    levelOf(triad[1]) === levelOf(triad[2]);
+  if (together && !g.triadTogether && g.t > 8 &&
+      g.t - g.theophanyAt > 25) {
+    g.theophanyAt = g.t;
+    emit("Triglav",
+      `my three heads share level ${levelOf(triad[0])}. the cube notices`, "bot");
+    doShift(g, emit,
+      "Perun, Svarog and Veles converge on one level — the walls churn early.");
   }
+  g.triadTogether = together;
   if (g.t >= g.nextCubeAt && g.t >= g.trappedUntil) {
     g.nextCubeAt = g.t + rand(CUBE_EVERY[0], CUBE_EVERY[1]);
     trapInCube(g, emit);
@@ -5973,6 +6538,11 @@ function update(g, dt, input, emit) {
       e.hp = Math.min(e.maxHp, e.hp + 1.2 * dt);
       continue;
     }
+    // --- Everyone else: the void enemies hunt as they always have;
+    // the gods fight what is in reach and otherwise keep their
+    // natures (deityIntent). Same damage and firepower for all.
+    const deity = deityOf(e);
+    const speedMul = deity && deity.speed ? deity.speed : 1;
     let target = null;
     if (e.kind === "enemy" && e.relation !== "friend") {
       let bestD = 1 / 0;
@@ -5986,35 +6556,170 @@ function update(g, dt, input, emit) {
     } else if (e.relation === "foe") {
       target = g.player;
     } else {
-      let bestD = 1 / 0;
-      for (const cand of g.ents) {
-        if (!cand.alive || cand.id === e.id || cand.relation !== "foe")
-          continue;
-        const d = dist3(e.x, e.y, e.z, cand.x, cand.y, cand.z);
-        if (d < bestD) {
-          bestD = d;
-          target = cand;
+      const foes = g.ents.filter((cand) =>
+        cand.alive && cand.id !== e.id && cand.relation === "foe");
+      if (e.name === "Morana") {
+        // Winter hunts the weakest: the frailest foe in reach, not
+        // merely the nearest.
+        let bestScore = 1 / 0;
+        for (const cand of foes) {
+          const d = dist3(e.x, e.y, e.z, cand.x, cand.y, cand.z);
+          const score = d < 7.5 ? cand.hp + d * 2.5 : 1 / 0;
+          if (score < bestScore) {
+            bestScore = score;
+            target = cand;
+          }
+        }
+      }
+      if (!target) {
+        let bestD = 1 / 0;
+        for (const cand of foes) {
+          const d = dist3(e.x, e.y, e.z, cand.x, cand.y, cand.z);
+          if (d < bestD) {
+            bestD = d;
+            target = cand;
+          }
+        }
+      }
+      if (deity && e.name !== "Svetovid" && e.name !== "Morana" &&
+          e.targetId !== null && g.t < e.targetUntil) {
+        // Ordinary gods keep a target briefly; Svetovid, four-faced,
+        // switches to the nearest threat instantly, every frame.
+        const prev = foes.find((cand) => cand.id === e.targetId);
+        if (prev && dist3(e.x, e.y, e.z, prev.x, prev.y, prev.z) < 8)
+          target = prev;
+      }
+      if (target && target.id !== e.targetId)
+        e.targetUntil = g.t + 1.6;
+      e.targetId = target ? target.id : null;
+    }
+    let d = target ? dist3(e.x, e.y, e.z, target.x, target.y, target.z) : 1 / 0;
+    let engaged = false;
+    if (target) {
+      if (e.kind === "enemy" || (e.relation === "foe" && e.kind !== "bot"))
+        engaged = true; // voids and challenged healers chase as before
+      else if (e.relation === "foe")
+        engaged = d <= 6.5; // a challenged god duels, seeking you first
+      else
+        engaged = d <= 4.6 || (e.engaged && d <= 6.5);
+    }
+    // Morana's prey: with no foe in reach she turns on Jarilo himself,
+    // unless Triglav is near either of them — in his presence the gods
+    // do not challenge each other.
+    let prey = false;
+    if (e.name === "Morana" && e.relation === "neutral") {
+      const jarilo = botNamed(g, "Jarilo");
+      const triglav = botNamed(g, "Triglav");
+      const deferred = triglav && jarilo &&
+        (dist3(e.x, e.y, e.z, triglav.x, triglav.y, triglav.z) < 6 ||
+         dist3(jarilo.x, jarilo.y, jarilo.z,
+           triglav.x, triglav.y, triglav.z) < 6);
+      if (jarilo && !deferred) {
+        const preyD = dist3(e.x, e.y, e.z, jarilo.x, jarilo.y, jarilo.z);
+        // Winter is obsessed: she breaks off a lesser fight to stalk
+        // Jarilo when he is near, unless a foe is right on her.
+        if (preyD <= 9 && (!engaged || d > 3.2)) {
+          if (preyD <= 4.6 || (e.engaged && preyD <= 6.5)) {
+            target = jarilo;
+            d = preyD;
+            engaged = true;
+            prey = true;
+          } else {
+            engaged = false; // stalk him, per deityIntent
+          }
         }
       }
     }
-    if (g.t >= e.wanderAt) {
-      e.wanderAt = g.t + rand(2, 4.5);
-      const pos = freeCell(g);
-      e.tx = pos.x;
-      e.ty = pos.y;
+    if ((e.name === "Lada" || e.name === "Jarilo") &&
+        e.relation === "neutral" && engaged && d > 3.2) {
+      // The spring pair break off a distant fight to find each other.
+      const partner = botNamed(g, e.name === "Lada" ? "Jarilo" : "Lada");
+      if (partner &&
+          dist3(e.x, e.y, e.z, partner.x, partner.y, partner.z) < 10)
+        engaged = false;
     }
-    if (target) {
-      const d = dist3(e.x, e.y, e.z, target.x, target.y, target.z);
+    e.engaged = engaged;
+    if (e.name === "Simargl") {
+      // The herald's arrival counts even if he lands in the fight.
+      if (!e.heraldGoal && g.lastFight && g.t - g.lastFight.at < 25 &&
+          g.lastFight.fromId !== e.id)
+        e.heraldGoal = {
+          x: g.lastFight.x, y: g.lastFight.y, z: g.lastFight.z, at: g.t
+        };
+      if (e.heraldGoal &&
+          dist3(e.x, e.y, e.z,
+            e.heraldGoal.x, e.heraldGoal.y, e.heraldGoal.z) < 2.5) {
+        if (g.t - g.heraldAt > 45) {
+          g.heraldAt = g.t;
+          emit("Simargl", "the herald arrives. fight on, gods", "bot");
+        }
+        e.heraldGoal = null;
+      }
+    }
+    if (engaged && target) {
       const flat = dist(e.x, e.y, target.x, target.y);
-      if (d > 3.4)
+      const awayX = flat > 0.05 ? (e.x - target.x) / flat : e.faceX;
+      const awayY = flat > 0.05 ? (e.y - target.y) / flat : e.faceY;
+      if (deity && (e.name === "Perun" || e.name === "Dažbog") &&
+          (e.z < deity.band[0] - 0.5 ||
+           e.z < target.z + (e.name === "Perun" ? 0.5 : 0))) {
+        // Perun strikes downward, Dažbog the sun keeps the heights:
+        // climb above the foe — and back to their own levels if a
+        // fight has dragged them low — before trading fire.
+        const keep = clamp(flat, 2.4, 3.2);
+        aiSeek(g, e,
+          clamp(target.x + awayX * keep, 0.5, COLS - 0.5),
+          clamp(target.y + awayY * keep, 0.5, ROWS - 0.5),
+          Math.max(deity.band[0] + 1,
+            Math.min(LEVELS - 1, target.z + 2)), dt, 1.7 * speedMul);
+      } else if (deity && e.name === "Veles" && flat <= 1.7 &&
+          e.z < target.z - 0.5) {
+        // Veles rises from below, right under the foe.
+        aiMove(g, e, target.x - e.x, target.y - e.y, dt, 1.7, target);
+        if (e.grounded)
+          tryJump(g, e);
+      } else if (deity && e.name === "Veles" &&
+          (e.z > target.z - 0.5 || flat > 1.7)) {
+        // Approach through the depths, beneath the foe.
+        aiSeek(g, e, target.x, target.y, Math.max(0, target.z - 2),
+          dt, 1.7);
+      } else if (deity && e.name === "Svarog" && d > 2.2 &&
+          (e.z < deity.band[0] - 0.5 || e.z > deity.band[1] + 0.5)) {
+        // Svarog holds the middle, even in a fight.
+        aiSeek(g, e, target.x, target.y,
+          clamp(target.z, deity.band[0], deity.band[1]), dt, 1.7);
+      } else if (deity && e.name === "Mokoš" && e.z > 6.5 && d > 2.5) {
+        aiSeek(g, e, target.x, target.y, 5, dt, 1.6);
+      } else if (prey) {
+        // Morana presses close on Jarilo, winter at his shoulder.
+        if (d > 2.4)
+          aiMove(g, e, target.x - e.x, target.y - e.y, dt, 1.85, target);
+        else if (d < 1.6)
+          aiMove(g, e, e.x - target.x, e.y - target.y, dt, 1.2, target);
+        else
+          aiMove(g, e, -awayY * e.orbit, awayX * e.orbit, dt, 0.9, target);
+      } else if (d > 3.4) {
         aiMove(g, e, target.x - e.x, target.y - e.y, dt,
-          e.kind === "enemy" ? 1.5 : 1.7, target);
-      else if (d < 1.8)
-        aiMove(g, e, e.x - target.x, e.y - target.y, dt, 1.2, target);
-      else
-        aiMove(g, e, e.tx - e.x, e.ty - e.y, dt, 0.85, target);
-      e.faceX = (target.x - e.x) / (flat || 1);
-      e.faceY = (target.y - e.y) / (flat || 1);
+          (e.kind === "enemy" ? 1.5 : 1.7) * speedMul, target);
+      } else if (d < 1.8) {
+        aiMove(g, e, e.x - target.x, e.y - target.y, dt,
+          1.2 * speedMul, target);
+      } else if (e.name === "Stribog") {
+        // The wind circles fast and never settles.
+        if (Math.random() < dt * 0.5)
+          e.orbit = -e.orbit;
+        aiMove(g, e, -awayY * e.orbit, awayX * e.orbit, dt, 1.9, target);
+      } else {
+        if (g.t >= e.wanderAt) {
+          e.wanderAt = g.t + rand(2, 4.5);
+          const pos = deity ? bandSpot(g, deity.band) : freeCell(g);
+          e.tx = pos.x;
+          e.ty = pos.y;
+          e.tz = pos.z;
+        }
+        aiSeek(g, e, e.tx, e.ty, e.tz, dt, 0.85 * speedMul);
+      }
+      faceToward(e, target.x, target.y);
       aiCombatBody(g, e, dt, d);
       const shootRange = e.kind === "bot" ? FIREBALL_RANGE - 0.1 : 8;
       if (g.t >= e.shootAt && d < shootRange &&
@@ -6029,14 +6734,101 @@ function update(g, dt, input, emit) {
           shoot(g, e, target.x, target.y, chestZ(target), "plasma", "playerSide", PLASMA_DAMAGE, 4.6);
         } else {
           e.shootAt = g.t + rand(1.5, 2.4);
-          const mode = e.relation === "foe" ? "playerSide" : "foes";
+          const mode = prey ? "hunt"
+            : e.relation === "foe" ? "playerSide" : "foes";
+          if (prey && g.t - g.moranaAt > 60) {
+            g.moranaAt = g.t;
+            emit("Morana", "spring ends, Jarilo. winter is patient", "bot");
+          }
           shoot(g, e, target.x + rand(-0.35, 0.35), target.y + rand(-0.35, 0.35),
-            chestZ(target) + rand(-0.15, 0.15), "fire", mode, FIREBALL_DAMAGE, 5.8);
+            chestZ(target) + rand(-0.15, 0.15), "fire", mode,
+            FIREBALL_DAMAGE, 5.8, prey ? target.id : null);
         }
       }
-    } else if (dist(e.x, e.y, e.tx, e.ty) > 0.4) {
-      e.crouching = false;
-      aiMove(g, e, e.tx - e.x, e.ty - e.y, dt, 1.1);
+    } else {
+      // No enemy in reach: keep your nature.
+      let goal = null;
+      if (e.relation === "foe" && target) {
+        goal = { x: target.x, y: target.y, z: target.z, speed: 1.7 * speedMul };
+      } else if (e.relation === "friend" && target) {
+        // An allied god hunts for you, by their own road: Perun high,
+        // Veles low, Svarog through the middle.
+        goal = {
+          x: target.x, y: target.y,
+          z: deity ? clamp(target.z, deity.band[0], deity.band[1]) : target.z,
+          speed: 1.6 * speedMul
+        };
+      } else if (deity) {
+        goal = deityIntent(g, e, target, emit);
+      } else if (target) {
+        goal = { x: target.x, y: target.y, z: target.z, speed: 1.5 };
+      } else {
+        if (g.t >= e.wanderAt) {
+          e.wanderAt = g.t + rand(2, 4.5);
+          const pos = freeCell(g);
+          e.tx = pos.x;
+          e.ty = pos.y;
+          e.tz = pos.z;
+        }
+        goal = { x: e.tx, y: e.ty, z: e.tz, speed: 1.1 };
+      }
+      // Deference: near Triglav, an idle god keeps a respectful
+      // distance and faces him.
+      const triglav = deity && e.name !== "Triglav"
+        ? botNamed(g, "Triglav") : null;
+      const triglavD = triglav
+        ? dist3(e.x, e.y, e.z, triglav.x, triglav.y, triglav.z) : 1 / 0;
+      if (triglav && triglavD < 2.3) {
+        const dx = e.x - triglav.x;
+        const dy = e.y - triglav.y;
+        const flat = Math.hypot(dx, dy) || 1;
+        aiMove(g, e, dx / flat, dy / flat, dt, 1.1, triglav);
+        faceToward(e, triglav.x, triglav.y);
+        e.crouching = false;
+      } else if (goal.riding) {
+        // Stribog rides his sliding wall, facing the way it carries him.
+        const m = e.supportWall && e.supportWall.moving;
+        if (m)
+          faceToward(e, e.x + (m.toX - m.fromX), e.y + (m.toY - m.fromY));
+        e.crouching = false;
+      } else if (goal.linger &&
+          dist3(e.x, e.y, e.z, goal.x, goal.y, goal.z) < 1.8) {
+        if (goal.faceEnt)
+          faceToward(e, goal.faceEnt.x, goal.faceEnt.y);
+      } else {
+        aiIntentMove(g, e, goal.x, goal.y, goal.z, dt, goal.speed);
+        if (goal.faceEnt)
+          faceToward(e, goal.faceEnt.x, goal.faceEnt.y);
+      }
+      // Idle bodies: Stribog hops and never crouches (and leaps off
+      // his wall when the ride ends); Mokoš folds often; Morana
+      // crouches on the stalk; the rest stand.
+      if (deity && deity.neverCrouch) {
+        e.crouching = false;
+        if (e.grounded && g.t < e.rodeUntil && !goal.riding) {
+          tryJump(g, e);
+          e.rodeUntil = 0;
+        } else if (e.grounded &&
+            Math.random() < dt * (e.supportWall ? 0.2 : 0.55)) {
+          tryJump(g, e); // hops often, but savours a wall top
+        }
+      } else if (deity && (deity.crouchOften || goal.stalk)) {
+        if (g.t >= e.crouchAt) {
+          e.crouching = Math.random() < 0.78;
+          e.crouchAt = g.t + rand(1.2, 3);
+        }
+      } else if (e.name === "Simargl") {
+        if (e.grounded)
+          e.crouching = false;
+        if (e.grounded && Math.random() < dt * 0.25)
+          tryJump(g, e); // winged hops on the way to a battle
+      } else if (e.grounded) {
+        e.crouching = false; // airborne, the fold of the climb stands
+      }
+      if (triglav && triglavD < 4.5 && e.name !== "Svetovid")
+        faceToward(e, triglav.x, triglav.y);
+      if (e.name === "Svetovid" && target)
+        faceToward(e, target.x, target.y); // four faces, instant threat
     }
     if (e.kind === "bot")
       e.hp = Math.min(e.maxHp, e.hp + 1.2 * dt);
@@ -6073,7 +6865,10 @@ function update(g, dt, input, emit) {
     }
     let hit = false;
     const candidates = [];
-    if (p.mode === "foes") {
+    if (p.mode === "hunt") {
+      // Morana's fire finds Jarilo and no one else.
+      candidates.push(...g.ents.filter((e) => e.alive && e.id === p.huntId));
+    } else if (p.mode === "foes") {
       candidates.push(...g.ents.filter((e) => e.alive && e.id !== p.fromId && (e.relation === "foe" || p.fromPlayer && e.relation === "neutral")));
     } else if (p.mode === "players") {
       candidates.push(g.player, ...g.ents.filter((e) => e.alive && e.kind === "bot"));
@@ -6093,7 +6888,7 @@ function update(g, dt, input, emit) {
         const dmg = p.kind === "fire"
           ? p.dmg * clamp(1 - p.travelled / FIREBALL_RANGE, 0, 1)
           : p.dmg;
-        damage(g, c, dmg, p.fromPlayer, emit);
+        damage(g, c, dmg, p.fromPlayer, emit, p.fromName);
         hit = true;
         break;
       }
@@ -6116,8 +6911,12 @@ function update(g, dt, input, emit) {
   if (g.t >= g.chatAt) {
     g.chatAt = g.t + rand(15, 26);
     const bots = g.ents.filter((e) => e.kind === "bot" && e.alive);
-    if (bots.length > 0)
-      emit(pick(bots).name, pick(BOT_AMBIENT), "bot");
+    if (bots.length > 0) {
+      const speaker = pick(bots);
+      const own = DEITY_LINES[speaker.name];
+      emit(speaker.name,
+        own && Math.random() < 0.45 ? pick(own) : pick(BOT_AMBIENT), "bot");
+    }
   }
 }
 function entColor(g, e) {
@@ -6973,12 +7772,33 @@ function welcomeMessages(g) {
   return [
     { from: "matrix", text: `${me.name} ${me.symbol} appears in the 24×24×24 cube at level ${levelOf(g.player)} — everyone appears and reappears at a random available position on a random level, never inside a wall, sometimes in free fall. ${other.name} ${other.symbol} is somewhere in the cube too. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Tap a wall to access it: a path of movement and jumps onto its top, "Access granted" or "Access denied", overriding auto-approach and auto-aim. Damage flashes red, healing glows blue. The minimap shows your level. A quarter of the cube is wall; 5% of it changes every 12 seconds.`, kind: "system" },
     { from: other.name, text: `battle first, ${me.name} — i follow when no enemy is in range, wherever the cube dropped me. the ♀️♂️❔ switch swaps us, but switching kills you first`, kind: "bot" },
-    { from: "Perun", text: `${me.name}. ally me or challenge me — your call`, kind: "bot" },
-    { from: "Triglav", text: "seven violet ones, and they reappear. plasma hits twice as hard as fire. good luck", kind: "bot" }
+    { from: "Perun", text: `${me.name}. ally me or challenge me — your call. i'll be up high`, kind: "bot" },
+    { from: "Triglav", text: "seven violet ones, and they reappear. plasma hits twice as hard as fire. my three heads keep their levels — Perun high, Svarog mid, Veles low. good luck", kind: "bot" }
   ];
 }
 function botReply(text, playerName) {
   const s = text.toLowerCase();
+  // Ask about a god, and that god answers for their nature.
+  const lore = [
+    ["perun", "sky and thunder. i seek the heights and strike downward — one of Triglav's three heads"],
+    ["veles", "earth, waters and the dead. i keep the depths and rise from below — one of Triglav's three heads"],
+    ["svarog", "fire and the forge. i hold the middle levels — one of Triglav's three heads"],
+    ["dažbog", "Svarog's son, the sun itself. i seek the high levels"],
+    ["dazbog", "Svarog's son, the sun itself. i seek the high levels"],
+    ["stribog", "the wind. faster, jumping, never crouching — and i ride the sliding walls"],
+    ["simargl", "the winged hound between worlds. wherever fighting starts, the herald arrives"],
+    ["mokoš", "earth, moisture and fate. low levels, often crouched, near the healers"],
+    ["mokos", "earth, moisture and fate. low levels, often crouched, near the healers"],
+    ["lada", "spring and love. Jarilo and i seek each other and pair up"],
+    ["jarilo", "young spring. Lada finds me, Morana stalks me — and i always return"],
+    ["morana", "winter and death. i hunt the weakest, and i stalk Jarilo"],
+    ["svetovid", "four faces. i always know where the nearest enemy is, and face it instantly"],
+    ["triglav", "three heads, three worlds: Perun high, Svarog mid, Veles low. i roam all levels, and the gods defer near me"]
+  ];
+  for (const [name, line] of lore) {
+    if (s.includes(name))
+      return line;
+  }
   if (/\b(hi|hello|hey|zdravo|živjo)\b/.test(s))
     return pick(["hey! watch the walls, they move", "hello monk. green or red today?", "hi hi. plasma incoming, probably"]);
   if (s.includes("ally") || s.includes("friend"))
@@ -7113,8 +7933,12 @@ function botReply(text, playerName) {
     var bots = game.ents.filter(function (e) { return e.kind === "bot" && e.alive; });
     if (bots.length > 0) {
       var companion = bots.filter(function (e) { return e.companion; })[0];
-      var bot = companion && /živa|ziva|ruevit|gender|switch|follow|companion/i.test(text)
-        ? companion : pick(bots);
+      var named = bots.filter(function (e) {
+        return text.toLowerCase().includes(e.name.toLowerCase());
+      })[0];
+      var bot = named || (companion &&
+        /živa|ziva|ruevit|gender|switch|follow|companion/i.test(text)
+        ? companion : pick(bots));
       var reply = botReply(text, game.player.name);
       window.setTimeout(function () { emit(bot.name, reply, "bot"); }, rand(700, 1500));
     }
@@ -7552,8 +8376,18 @@ function botReply(text, playerName) {
     var dt = clamp(intervalMs / 1000, 0, 0.05);
     last = now;
     var manualAim = false;
+    // All four cursor keys aim: ← → turn, ↑ ↓ tilt the view up/down.
+    // (Movement on the keyboard is WASD only.)
     if (!game.over && keys.has("arrowleft")) { game.yaw -= 1.7 * dt; manualAim = true; }
     if (!game.over && keys.has("arrowright")) { game.yaw += 1.7 * dt; manualAim = true; }
+    if (!game.over && keys.has("arrowup")) {
+      game.pitch = clamp(game.pitch + 1.4 * dt, -1.15, 1.15);
+      manualAim = true;
+    }
+    if (!game.over && keys.has("arrowdown")) {
+      game.pitch = clamp(game.pitch - 1.4 * dt, -1.15, 1.15);
+      manualAim = true;
+    }
     if (!game.over && Math.abs(input.turnX) > 0.12) {
       game.yaw += Math.sign(input.turnX) * (Math.abs(input.turnX) - 0.12) / 0.88 * 2.6 * dt;
       game.lastActive = game.t;
@@ -7564,7 +8398,7 @@ function botReply(text, playerName) {
       game.lastActive = game.t;
       manualAim = true;
     }
-    var keyForward = ((keys.has("w") || keys.has("arrowup")) ? 1 : 0) - ((keys.has("s") || keys.has("arrowdown")) ? 1 : 0);
+    var keyForward = (keys.has("w") ? 1 : 0) - (keys.has("s") ? 1 : 0);
     var keyStrafe = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
     var forwardIn = clamp(keyForward - input.joyY, -1, 1);
     var strafeIn = clamp(keyStrafe + input.joyX, -1, 1);

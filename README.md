@@ -88,6 +88,15 @@ insists, 23 December 2026:
   between Ruevit and Živa; the other follows as a companion bot. Upon switch,
   the player dies and the game restarts with a change of gender, remembered
   locally in browser data.
+- **26 December 2026 — the gods keep their natures.** Cursor keys all aim
+  (WASD moves). The twelve deity bots behave by their correlations:
+  Triglav's three heads Perun (high), Svarog (middle) and Veles (low) own
+  the vertical axis, converging heads churn the walls early; Dažbog seeks
+  heights, Stribog rides wind and sliding walls, Simargl heralds battles,
+  Mokoš keeps low near healing, Lada and Jarilo pair up, Morana stalks
+  Jarilo and the weakest, Svetovid sees all directions, Triglav roams all
+  levels and the gods defer near him. Character only — power balance,
+  sounds and abstract characters unchanged.
 - **25 December 2026 — Christmas Edition, sealed.** The initial gender
   state is "Let fate decide" ❔; the README download option is replaced by
   a "Clear memory" button deleting all browsing data referring to the game.
