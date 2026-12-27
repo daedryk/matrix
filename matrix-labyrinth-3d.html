@@ -329,13 +329,14 @@
           <span id="shiftText">WALLS 25% · SHIFT 12s</span>
           <span id="levelText">LEVEL 1/24</span>
           <span id="companionText"></span>
+          <span id="giftText"></span>
           <span id="bestText"></span>
         </div>
       </header>
 
       <div class="view-fill">
         <div class="view" id="viewWrap">
-          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view inside a 24 by 24 by 24 cube. Every character appears and reappears at a random available position on a random level, never inside a wall, sometimes beginning in free fall. You are Ruevit or Živa, and the other is your companion. Drag or use the TURN pad to look around; tap or click a wall to access it — your character auto-paths onto its top if a path of movement and jumps exists, saying Access granted, or Access denied if not, overriding auto-approach and auto-aim. Auto-aim and auto-approach otherwise engage the nearest visible enemy in fire range unless you take over, and autofire shoots. Damage flashes the view red; healing glows blue. Use the joystick to move, the triangle buttons below the TURN pad to jump and crouch, and ally and challenge spells on the nearest character. The minimap shows your level. The twelve deity bots keep their natures: Perun high, Svarog middle, Veles low, Dažbog high, Stribog fast and riding sliding walls, Simargl arriving at battles, Mokoš low near healers, Lada and Jarilo pairing up, Morana stalking Jarilo, Svetovid facing threats instantly, Triglav roaming all levels."></canvas>
+          <canvas id="gameCanvas" aria-label="Matrix Labyrinth first-person view inside a 24 by 24 by 24 cube. Every character appears and reappears at a random available position on a random level, never inside a wall, sometimes beginning in free fall. You are Ruevit or Živa, and the other is your companion. Drag or use the TURN pad to look around; tap or click a wall or the visible ground to access it — your character auto-paths onto its top or onto that ground if a path of movement and jumps exists, saying Access granted, or Access denied if not, overriding auto-approach and auto-aim. Twelve žreci, pagan priests in dimmed god colours, wait in their gods levels; small glowing gifts float over yellow circles — carry one above your crosshair to its god žrec for a blessing, taking another drops the first. Auto-aim and auto-approach otherwise engage the nearest visible enemy in fire range unless you take over, and autofire shoots. Damage flashes the view red; healing glows blue. Use the joystick to move, the triangle buttons below the TURN pad to jump and crouch, and ally and challenge spells on the nearest character. The minimap shows your level. The twelve deity bots keep their natures: Perun high, Svarog middle, Veles low, Dažbog high, Stribog fast and riding sliding walls, Simargl arriving at battles, Mokoš low near healers, Lada and Jarilo pairing up, Morana stalking Jarilo, Svetovid facing threats instantly, Triglav roaming all levels."></canvas>
           <div class="status-pill" id="statusPill" hidden></div>
           <button type="button" class="death-banner" id="deathBanner" hidden aria-label="Restart now">
             <span class="death-title">SIGNAL DISSOLVED</span>
@@ -359,7 +360,7 @@
                 <li><b>Jump 🔺 and crouch 🔻</b> with the buttons <b>below the TURN pad</b> (or <b>Space</b> and <b>C</b>). Everyone can do both — you, your companion, the bots, healers and enemies. A jump rises <b>1.5 wall heights</b>, enough to land <b>on top of a wall</b> and climb the labyrinth level by level. Crouching halves your height. You may <b>crouch while jumping</b>, and <b>jump while crouched</b>.</li>
                 <li><b>Everyone appears at random:</b> you, your companion, the bots, the healers and the enemies all <b>appear and reappear at a random available position on a random level</b> of the cube — <b>never inside a wall</b>, but sometimes with nothing underfoot, so a run or a return may begin in <b>free fall</b>.</li>
                 <li><b>Auto-approach &amp; auto-aim:</b> left to yourself, your character automatically <b>approaches</b> and <b>aims at</b> the <b>nearest visible enemy within fire range</b> (4 wall lengths) — violet enemies only, <b>never a bot you challenged</b>. Your own controls <b>override</b> them: touch the joystick and you walk where you please; turn the view and the aim is yours again.</li>
-                <li><b>Tap a wall to access it:</b> tapping (or clicking) a wall in the view is an <b>exploration action</b>, not an aim action. Your character automatically finds a <b>path of movement and jumps</b> onto the top of that wall — climbing staircases of walls, hopping gaps, folding under low ceilings. If a path exists the game says <b>“Access granted”</b> and the <b>auto path overrides auto-approach and auto-aim</b> until you arrive; amber dots mark the route and a bracket marks the wall. If no path reaches it, <b>“Access denied”</b>. Tap another wall to redirect; your own movement, jump or crouch takes over and cancels the path. Walls shifting mid-route force a replan — access can still be denied after all.</li>
+                <li><b>Tap a wall or the ground to access it:</b> tapping (or clicking) a wall — or the <b>visible ground</b> — in the view is an <b>exploration action</b>, not an aim action. Your character automatically finds a <b>path of movement and jumps</b> onto the top of that wall, or onto that patch of ground, — climbing staircases of walls, hopping gaps, folding under low ceilings. If a path exists the game says <b>“Access granted”</b> and the <b>auto path overrides auto-approach and auto-aim</b> until you arrive; amber dots mark the route and a bracket marks the wall. If no path reaches it, <b>“Access denied”</b>. Tap another wall or patch of ground to redirect; your own movement, jump or crouch takes over and cancels the path. Walls shifting mid-route force a replan — access can still be denied after all.</li>
                 <li><b>Damage flashes the viewport red</b> on impact, harder for harder hits. <b>Healing makes it glow blue</b> — resting, the cube, or a healer's touch.</li>
                 <li><b>Autofire:</b> there is no fire button. The shot happens by itself the moment your crosshair is on an <b>enemy</b> (violet ones, or anyone you challenged) within range — the crosshair turns amber on lock. Neutral bots and allies are never autofired; challenge a bot first if you want a duel.</li>
                 <li>A <b>fireball dissipates across 4 wall lengths</b>: up to <b>16 damage</b> point-blank, fading gradually to nothing at 4 walls — you can watch it shrink and dim as it flies. Get close for real damage.</li>
@@ -369,6 +370,7 @@
                 <li><b>7 violet enemies</b> hunt everyone and <b>reappear</b> a few seconds after dissolving, somewhere random in the cube. Their <b>plasma does 32 damage — twice a fireball's peak</b> — so death is very possible now. <b>Blue healers</b> heal you on contact.</li>
                 <li><b>12 bots</b> roam the labyrinth, named for Slavic deities: Perun, Veles, Svarog, Dažbog, Stribog, Simargl, Mokoš, Lada, Morana, Jarilo, Svetovid and Triglav. They fight the violet ones on their own — ally or challenge them as you please. Your companion (Živa or Ruevit) makes thirteen bots in all.</li>
                 <li><b>The gods keep their natures.</b> Triglav's three heads own the vertical axis: <b>Perun</b> (sky, thunder) seeks the heights and strikes downward, <b>Svarog</b> (fire, the forge) holds the middle levels, <b>Veles</b> (earth, waters, the dead) keeps the depths and rises from below — and if all three ever share one level, the cube notices and the walls churn early. <b>Dažbog</b>, Svarog's son the sun, seeks high levels. <b>Stribog</b> the wind moves faster, jumps often, never crouches, and rides sliding walls. <b>Simargl</b>, the winged hound, paths toward whoever is fighting and arrives like a herald. <b>Mokoš</b> prefers the low levels, crouches often, and lingers near healers and the healing cube. <b>Lada</b> and <b>Jarilo</b>, the spring pair, seek each other when idle and pair up. <b>Morana</b>, winter and death, hunts the weakest and stalks Jarilo. <b>Svetovid</b>, four-faced, always knows where the nearest enemy is and turns to face threats instantly. <b>Triglav</b> roams all levels equally, and the other gods defer in his presence — they do not challenge each other near him. Same health, damage and firepower for every god: character, not power.</li>
+                <li><b>The twelve žreci.</b> Each god has a <b>žrec</b> — the sacrificer, the closest Slovenian name for a pagan priest — a tall, still, hooded figure in their god's colour <b>dimmed</b>, waiting in their god's levels and mumbling. Žreci are <b>neutral and beyond spells and fire</b>: you do not fight a temple, you visit it. But first, the <b>gift</b>: each god's offering — thunderstone, ember, honey, feather, winter bone… — <b>floats and glows</b> in the god's colour over a <b>small yellow circle on the ground beneath it</b>, appearing and reappearing randomly in the cube. Walk into a gift to <b>carry it above your crosshair</b>; you carry <b>one at a time</b> — taking another <b>drops the first where you stand</b>. Bring the gift to its god's žrec and the <b>blessing</b> is spoken: <b>Perun</b> dissolves the walls around you · <b>Veles</b> fully heals (or returns) your companion · <b>Svarog</b> rearms you to twelve · <b>Dažbog</b> shields you for 15s · <b>Stribog</b> carries you to your companion · <b>Simargl</b> drops you at the nearest battle · <b>Mokoš</b> fully heals you · <b>Lada</b> allies the nearest neutral god · <b>Morana</b> draws your companion to your side and seals you both in the healing cube · <b>Jarilo</b> renews you both (+5%/s, 20s) · <b>Svetovid</b> shows everyone, every žrec and gift on the minimap for a minute · <b>Triglav</b> heals and rearms you fully. A žrec who cannot help yet <b>refuses the gift</b> — nothing is wasted. Gathering, pilgrimage, offering.</li>
                 <li><b>Ally spell</b> (Q) makes the nearest character (amber brackets) your friend — your hands and screen edge glow <span style="color:#39ff7a">green</span>. <b>Challenge spell</b> (E) makes them your enemy — you burn <span style="color:#ff3b4e">red</span>. Allies fight for you; challenged healers turn hostile.</li>
                 <li>The <b>♀️♂️❔ switch</b> in the HUD changes who you are: play as <b>Živa ♀️</b>, as <b>Ruevit ♂️</b>, or let <b>❔ fate decide</b> each run (key <b>G</b> toggles ♀️/♂️). Whoever you are not is your <b>companion bot</b> — Živa for Ruevit, Ruevit for Živa. <b>Battle is their priority</b> — they engage any enemy in range and only <b>follow you when idle</b>; if the shifting walls keep you apart too long, the matrix returns them to your side. Spells cannot turn your other half against you. <b>Switching kills the current player</b> and the game restarts in the new shape. It starts on <b>❔ Let fate decide</b>; a choice you make is <b>remembered in this browser</b> until <b>Clear memory</b> (below) forgets it.</li>
                 <li><b>Chat</b> with the bot players — they answer, warn and gossip, in a small notice-sized panel (scroll it for older messages). System messages announce wall shifts, traps and alliances.</li>
@@ -408,7 +410,7 @@
               <button type="button" class="ally-btn" id="allyBtn" aria-label="Cast ally spell on nearest character">ALLY</button>
               <button type="button" class="challenge-btn" id="challengeBtn" aria-label="Cast challenge spell on nearest character">CHALLENGE</button>
             </div>
-            <p class="keys-hint">drag / TURN pad / cursor keys to aim (←→ turn, ↑↓ tilt) · tap a wall to access it · WASD move · 🔺 Space jump · 🔻 C crouch · auto-aim + autofire engage foes · Q ally · E challenge · G switch ♀️/♂️</p>
+            <p class="keys-hint">drag / TURN pad / cursor keys to aim (←→ turn, ↑↓ tilt) · tap a wall or the ground to access it · carry a gift to its žrec · WASD move · 🔺 Space jump · 🔻 C crouch · auto-aim + autofire engage foes · Q ally · E challenge · G switch ♀️/♂️</p>
           </div>
           <div class="turn-column">
             <div class="joystick turn-pad" id="turnPad" role="application" aria-label="Turning pad: push left or right to turn, up or down to tilt your view. Auto-aim and autofire engage the nearest visible enemy in fire range unless you are turning yourself.">
@@ -587,6 +589,12 @@ function makeSprite(kind, color) {
     ctx.quadraticCurveTo(cx + 30, 110, cx + 36, 154);
     ctx.lineTo(cx - 36, 154);
     ctx.quadraticCurveTo(cx - 30, 110, cx - 17, 52);
+  } else if (kind === "priest") {
+    // A žrec: tall, still, hooded triangle — waiting, not fighting.
+    ctx.moveTo(cx, 26);
+    ctx.quadraticCurveTo(cx + 18, 70, cx + 31, 154);
+    ctx.lineTo(cx - 31, 154);
+    ctx.quadraticCurveTo(cx - 18, 70, cx, 26);
   } else if (kind === "enemy") {
     ctx.moveTo(cx, 40);
     ctx.lineTo(cx + 26, 66);
@@ -675,6 +683,24 @@ function makeSprite(kind, color) {
       ctx.beginPath();
       ctx.arc(cx, 32, 15, Math.PI * 1.08, Math.PI * 1.92);
       ctx.stroke();
+    } else if (kind === "priest") {
+      // Hood rim and the offering diamond on the chest.
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, 36, 16, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(cx, 78);
+      ctx.lineTo(cx + 10, 94);
+      ctx.lineTo(cx, 110);
+      ctx.lineTo(cx - 10, 94);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
     } else if (kind === "male") {
       // Ruevit's sun disc on the chest.
       const sun = ctx.createRadialGradient(cx, 92, 2, cx, 92, 17);
@@ -4489,6 +4515,55 @@ const DEITIES = {
   "Svetovid": { band: [7, 16] },
   "Triglav": { band: [0, 23] }
 };
+// The twelve priesthoods. Each god has one žrec — the sacrificer, the
+// closest Slovenian name for a pagan priest (žrtvovati, to sacrifice;
+// žrtev, the offering). A žrec wears their god's colour dimmed, keeps
+// their god's levels, waits, and mumbles. They are neutral and beyond
+// spells and fire: you do not fight a temple, you visit it — carrying
+// that god's gift, a small glowing offering that appears and
+// reappears randomly in the cube. One gift at a time; taking another
+// drops the one you carry where you stand. The blessing is a service,
+// priced by gathering and pilgrimage, never by score.
+const GOD_ORDER = ["Perun", "Veles", "Svarog", "Dažbog", "Stribog",
+  "Simargl", "Mokoš", "Lada", "Morana", "Jarilo", "Svetovid", "Triglav"];
+const PRIESTHOODS = {
+  "Perun": { color: "#d9a441", dim: "#8f6c24", gift: "thunderstone",
+    blessing: "Thunder Opens the Way",
+    desc: "the walls around you dissolve — thunder clears your road" },
+  "Veles": { color: "#3ec6a7", dim: "#256f5f", gift: "black horn",
+    blessing: "Waters of the Dead",
+    desc: "your companion is fully healed, wherever they are — or returned from dissolution" },
+  "Svarog": { color: "#ff7a2e", dim: "#a34a1c", gift: "ember",
+    blessing: "The Forge Rearms",
+    desc: "your fireballs are restored to twelve" },
+  "Dažbog": { color: "#ffe873", dim: "#b39b2f", gift: "golden grain",
+    blessing: "Sun Shield",
+    desc: "fifteen seconds in which nothing can harm you" },
+  "Stribog": { color: "#a8d8ff", dim: "#5f87a8", gift: "feather",
+    blessing: "The Wind Carries You",
+    desc: "you are carried to your companion's side" },
+  "Simargl": { color: "#ff5a4e", dim: "#a83a32", gift: "winged seed",
+    blessing: "The Herald's Arrival",
+    desc: "you arrive at the nearest battle, as the herald does" },
+  "Mokoš": { color: "#d99a4e", dim: "#8a5f2b", gift: "honey",
+    blessing: "Earth's Healing",
+    desc: "you are fully healed" },
+  "Lada": { color: "#ff8fb5", dim: "#a85a76", gift: "blossom wreath",
+    blessing: "Love Allies",
+    desc: "the nearest neutral god becomes your ally" },
+  "Morana": { color: "#e8e4d8", dim: "#9a968a", gift: "winter bone",
+    blessing: "Cube of Reunion",
+    desc: "your companion is drawn to your side and the cube seals you in together, healing you both" },
+  "Jarilo": { color: "#7fe86f", dim: "#4a8f42", gift: "green shoot",
+    blessing: "Spring Renewal",
+    desc: "you and your companion regenerate +5% a second for twenty seconds" },
+  "Svetovid": { color: "#b8a2ff", dim: "#7263a8", gift: "drinking horn",
+    blessing: "Four Faces",
+    desc: "for a minute the minimap shows everyone, every žrec and every gift, on every level" },
+  "Triglav": { color: "#c7d3e0", dim: "#7d8b99", gift: "threefold knot",
+    blessing: "Three Worlds",
+    desc: "fully healed and fully rearmed, all three worlds at once" }
+};
 const GENDER_KEY = "matrix-labyrinth-gender";
 function loadGenderPref() {
   try {
@@ -4551,6 +4626,8 @@ function makeEnt(kind, name, x, y, hp, relation) {
     flashAt: -9,
     companion: false,
     gender: null,
+    god: null, // žreci: whose priesthood they serve
+    mumbleAt: 0, // žreci: next mumbled hint allowed
     apartAt: 0 // companion: since when the walls kept you apart
   };
 }
@@ -4705,7 +4782,13 @@ function resetGame(genderPref) {
     damageAt: -9, // last damage taken: the viewport flashes red
     damageAmt: 0,
     healAt: -9, // last healing received: the viewport glows blue
-    access: null, // tap-a-wall auto path, overriding auto-approach/aim
+    gifts: [], // the twelve offerings, one per god
+    carried: null, // the one gift in your hands, hovering above the crosshair
+    shieldUntil: 0, // Dažbog's sun shield
+    revealUntil: 0, // Svetovid's four faces on the minimap
+    regenUntil: 0, // Jarilo's spring renewal, for you and your companion
+    cubeHealsCompanion: false, // Morana's cube of reunion
+    access: null, // tap-a-wall/ground auto path, overriding auto-approach/aim
     accessMsg: null, // { text, granted, until } for the status pill
     lastFight: null, // where shots were last fired: Simargl the herald paths there
     triadTogether: false, // Perun, Svarog and Veles sharing one level
@@ -4719,6 +4802,11 @@ function resetGame(genderPref) {
   // walls stand and everyone appears at random (below).
   const at = (kind, name, hp, relation) =>
     makeEnt(kind, name, COLS / 2, ROWS / 2, hp, relation);
+  const priests = GOD_ORDER.map((god) => {
+    const e = at("priest", `Žrec of ${god}`, 100, "neutral");
+    e.god = god;
+    return e;
+  });
   g.ents = [
     companion,
     at("bot", "Perun", 100, "neutral"),
@@ -4733,6 +4821,7 @@ function resetGame(genderPref) {
     at("bot", "Jarilo", 100, "neutral"),
     at("bot", "Svetovid", 100, "neutral"),
     at("bot", "Triglav", 100, "neutral"),
+    ...priests,
     at("healer", "Sava", 80, "friend"),
     at("healer", "Drava", 80, "friend"),
     at("enemy", "Void-1", 60, "foe"),
@@ -4767,6 +4856,25 @@ function resetGame(genderPref) {
   // the player and the companion included. Some begin in free fall.
   for (const e of [player, ...g.ents])
     placeAtRandomSpawn(g, e);
+  // The žreci wait where their god would be: each in their god's band
+  // of levels, on a standable spot. The gifts appear at random.
+  for (const e of priests) {
+    const spot = priestSpot(g, e.god);
+    e.x = spot.x; e.y = spot.y; e.z = spot.z;
+    e.tx = spot.x; e.ty = spot.y; e.tz = spot.z;
+    e.grounded = true;
+    e.wanderAt = rand(14, 34);
+  }
+  g.gifts = GOD_ORDER.map((god) => {
+    const gift = {
+      god, name: PRIESTHOODS[god].gift,
+      x: 0, y: 0, supportZ: 0,
+      state: "world", respawnAt: 0, pickupAt: 0,
+      relocateAt: 0, phase: rand(0, Math.PI * 2)
+    };
+    placeGift(g, gift);
+    return gift;
+  });
   return g;
 }
 const cellKey = (cx, cy, cz) => cx + cy * COLS + cz * COLS * ROWS;
@@ -4968,10 +5076,11 @@ function shiftWalls(g, emit, reason = null) {
 function doShift(g, emit, reason = null) {
   g.nextShiftAt = g.t + SHIFT_EVERY;
   shiftWalls(g, emit, reason);
+  validateGifts(g); // no gift stays buried in a risen wall
   if (g.access && g.player.grounded)
     replanAccess(g, emit, false);
 }
-function trapInCube(g, emit) {
+function trapInCube(g, emit, reunion = false) {
   const pcx = clamp(Math.floor(g.player.x), 1, COLS - 2);
   const pcy = clamp(Math.floor(g.player.y), 1, ROWS - 2);
   const pcz = clamp(Math.floor(g.player.z), 0, LEVELS - 3);
@@ -5000,6 +5109,7 @@ function trapInCube(g, emit) {
   }
   rebuildWallIndex(g);
   g.cubeCells = ring;
+  g.cubeHealsCompanion = reunion; // Morana's cube heals both halves
   g.access = null; // sealed in: no auto path out of the healing cube
   balanceWalls(g, ring); // cube walls count toward the 25%
   g.trappedUntil = g.t + CUBE_TIME;
@@ -5016,8 +5126,8 @@ function nearestTargetable(g) {
   let best = null;
   let bestD = SPELL_RANGE;
   for (const e of g.ents) {
-    if (!e.alive || e.companion)
-      continue; // your other half is beyond ally/challenge spells
+    if (!e.alive || e.companion || e.kind === "priest")
+      continue; // your other half and the žreci are beyond ally/challenge spells
     const d = dist3(e.x, e.y, e.z, g.player.x, g.player.y, g.player.z);
     if (d < bestD) {
       bestD = d;
@@ -5459,6 +5569,36 @@ function pickWallAt(g, sx, sy, w, h) {
   }
   return best;
 }
+// Which ground is under the tap? The same ray, continued to the cube's
+// floor plane (z = 0). Visible ground is a destination like any wall
+// top: the same pathfinding, the same access rules decide.
+function pickGroundAt(g, sx, sy, w, h) {
+  const px = g.player.x;
+  const py = g.player.y;
+  const ez = eyeZ(g.player);
+  const dirX = Math.cos(g.yaw);
+  const dirY = Math.sin(g.yaw);
+  const focal = Math.max(w, h) * 0.62;
+  const tanHalf = w / 2 / focal;
+  const cameraX = 2 * sx / w - 1;
+  const rayX = dirX - dirY * tanHalf * cameraX;
+  const rayY = dirY + dirX * tanHalf * cameraX;
+  const rayZ = g.pitch - (sy - h / 2) / focal; // pitch is a slope
+  if (rayZ >= -0.02)
+    return null; // looking level or up: no ground under this tap
+  const t = ez / -rayZ;
+  if (t > 34)
+    return null;
+  const x = px + rayX * t;
+  const y = py + rayY * t;
+  if (x < 0 || y < 0 || x >= COLS || y >= ROWS)
+    return null; // the ray leaves the cube before it finds the floor
+  const cx = Math.floor(x);
+  const cy = Math.floor(y);
+  if (!standableAt(g, cx, cy, 0))
+    return null; // a wall stands on that ground; the wall itself is picked
+  return { cx, cy, t, x, y };
+}
 function accessMessage(g, granted, detail, emit) {
   g.accessMsg = {
     text: granted ? "ACCESS GRANTED" : "ACCESS DENIED",
@@ -5525,13 +5665,19 @@ function requestAccess(g, sx, sy, w, h, emit) {
   if (g.over)
     return;
   const pick = pickWallAt(g, sx, sy, w, h);
-  if (!pick) {
+  const ground = pickGroundAt(g, sx, sy, w, h);
+  // Whichever the tap truly lands on first: a wall, or the visible
+  // ground in front of it. Both are accessed the same way.
+  const groundGoal = ground && (!pick || ground.t < pick.t - 0.01)
+    ? { cx: ground.cx, cy: ground.cy, cz: -1, z: 0, wall: null, ground: true }
+    : null;
+  if (!pick && !groundGoal) {
     g.access = null;
-    accessMessage(g, false, "no wall there to access", emit);
+    accessMessage(g, false, "no wall or ground there to access", emit);
     return;
   }
-  const wall = pick.wall;
-  const goal = {
+  const wall = pick ? pick.wall : null;
+  const goal = groundGoal || {
     // A sliding wall is accessed where it will come to rest.
     cx: wall.moving ? wall.moving.toX : wall.cx,
     cy: wall.moving ? wall.moving.toY : wall.cy,
@@ -5549,18 +5695,22 @@ function requestAccess(g, sx, sy, w, h, emit) {
       Math.floor(g.player.y) === goal.cy &&
       Math.abs(g.player.z - goal.z) < 0.4) {
     g.access = null;
-    accessMessage(g, true, "you already stand on that wall", emit);
+    accessMessage(g, true, goal.ground
+      ? "you already stand on that ground" : "you already stand on that wall", emit);
     return;
   }
   const path = findAccessPath(g, goal);
   if (!path || path.length < 2) {
     g.access = null;
-    accessMessage(g, false, "no path of movement and jumps reaches that wall", emit);
+    accessMessage(g, false, goal.ground
+      ? "no path of movement and jumps reaches that ground"
+      : "no path of movement and jumps reaches that wall", emit);
     return;
   }
   startAccessPath(g, goal, path);
   accessMessage(g, true,
-    `path found to the level ${goal.cz + 1} wall — ` +
+    (goal.ground ? "path found to the ground — "
+      : `path found to the level ${goal.cz + 1} wall — `) +
     `${path.length - 1} step${path.length > 2 ? "s" : ""}, ` +
     "auto-approach and auto-aim overridden",
     emit);
@@ -5575,14 +5725,17 @@ function followAccess(g, dt, emit) {
   if (!access)
     return false;
   const goal = access.goal;
-  const goalGone = goal.wall
+  const goalGone = goal.ground
+    ? wallInCell(g, goal.cx, goal.cy, 0) // a wall rose on that ground
+    : goal.wall
     ? !g.walls.includes(goal.wall) ||
       (!goal.wall.moving && !wallInCell(g, goal.cx, goal.cy, goal.cz))
     : !wallInCell(g, goal.cx, goal.cy, goal.cz);
   if (goalGone) {
     g.access = null;
     player.crouching = false;
-    accessMessage(g, false, "that wall is gone", emit);
+    accessMessage(g, false, goal.ground
+      ? "a wall rose on that ground" : "that wall is gone", emit);
     return false;
   }
   if (player.grounded &&
@@ -5735,8 +5888,12 @@ const DEITY_LINES = {
   "Triglav": ["three heads, three worlds, all twenty-four levels mine to roam", "Perun high, Svarog mid, Veles low — and i am all of them"]
 };
 function damage(g, target, dmg, fromPlayer, emit, attackerName = null) {
-  if (!target.alive)
-    return;
+  if (!target.alive || target.kind === "priest")
+    return; // a žrec cannot be harmed; the temple is not a target
+  if (target.kind === "player" && g.t < g.shieldUntil) {
+    burst(g, target.x, target.y, target.z + 0.5, "#ffe873", 8, 1.6);
+    return; // Dažbog's sun shield turns the blow aside
+  }
   target.hp -= dmg;
   target.flashAt = g.t;
   if (target.kind === "player" && dmg > 0) {
@@ -6275,6 +6432,300 @@ function aiCombatBody(g, e, dt, foeDist) {
     e.crouchAt = g.t + rand(0.8, 1.8);
   }
 }
+// --- Žreci, gifts and blessings -------------------------------------------
+// Gathering, pilgrimage, offering. A gift floats above a standable spot,
+// glowing in its god's colour over a small yellow circle on the ground
+// beneath it. Walk into it to carry it (it hovers above your crosshair);
+// walk into another and the first falls where you stand. Bring it to the
+// žrec of its god and the blessing is spoken whole. A žrec who cannot
+// help you yet refuses the gift — nothing is wasted.
+function priestSpot(g, god) {
+  const band = DEITIES[god].band;
+  for (let i = 0; i < 40; i++) {
+    const spot = bandSpot(g, band);
+    if (standableAt(g, Math.floor(spot.x), Math.floor(spot.y), spot.z))
+      return spot;
+  }
+  return { x: COLS / 2, y: ROWS / 2, z: 0 };
+}
+function placeGift(g, gift) {
+  // Randomly (re)appearing: usually in its god's own levels, sometimes
+  // anywhere in the cube — the labyrinth provides, not conveniently.
+  let spot = null;
+  for (let i = 0; i < 40 && !spot; i++) {
+    const band = Math.random() < 0.7 ? DEITIES[gift.god].band : [0, LEVELS - 1];
+    const cand = bandSpot(g, band);
+    if (!standableAt(g, Math.floor(cand.x), Math.floor(cand.y), cand.z))
+      continue;
+    if (dist3(cand.x, cand.y, cand.z, g.player.x, g.player.y, g.player.z) < 3)
+      continue;
+    if (g.gifts && g.gifts.some((o) => o !== gift && o.state === "world" &&
+        dist3(cand.x, cand.y, cand.z, o.x, o.y, o.supportZ) < 1.5))
+      continue;
+    spot = cand;
+  }
+  if (!spot)
+    spot = priestSpot(g, gift.god);
+  gift.x = spot.x;
+  gift.y = spot.y;
+  gift.supportZ = spot.z;
+  gift.state = "world";
+  gift.pickupAt = g.t + 0.5;
+  gift.relocateAt = g.t + rand(55, 95); // unclaimed, it reappears elsewhere
+  return gift;
+}
+// After a wall shift a gift may be buried or left floating over nothing:
+// it reappears somewhere standable instead.
+function validateGifts(g) {
+  for (const gift of g.gifts || []) {
+    if (gift.state !== "world")
+      continue;
+    if (!standableAt(g, Math.floor(gift.x), Math.floor(gift.y), gift.supportZ))
+      placeGift(g, gift);
+  }
+}
+function companionOf(g) {
+  return g.ents.find((e) => e.companion) || null;
+}
+function teleportPlayerNear(g, tx, ty, tz, radius) {
+  burst(g, g.player.x, g.player.y, g.player.z + 0.5, "#d8ffe2", 16, 2.2);
+  for (let i = 0; i < 40; i++) {
+    const a = rand(0, Math.PI * 2);
+    const x = clamp(tx + Math.cos(a) * radius, 0.4, COLS - 0.4);
+    const y = clamp(ty + Math.sin(a) * radius, 0.4, ROWS - 0.4);
+    const support = supportAt(g, x, y, tz + 1.5);
+    if (Math.abs(support.z - tz) > 1.5)
+      continue;
+    if (circleHitsWall(g, x, y, 0.34, { z: support.z, crouchAmt: 0 }))
+      continue;
+    g.player.x = x;
+    g.player.y = y;
+    g.player.z = support.z;
+    g.player.vz = 0;
+    g.player.grounded = false;
+    g.access = null;
+    burst(g, x, y, support.z + 0.5, "#d8ffe2", 16, 2.2);
+    return true;
+  }
+  return false;
+}
+// A blessing that cannot help yet is refused, gift and all.
+function blessingReady(g, god) {
+  const companion = companionOf(g);
+  if (god === "Mokoš" && g.player.hp >= g.player.maxHp)
+    return "…you are whole already. keep the honey for a wounded day…";
+  if (god === "Svarog" && g.ammo >= MAX_AMMO)
+    return "…twelve fireballs already. the forge keeps its ember…";
+  if (god === "Triglav" && g.player.hp >= g.player.maxHp && g.ammo >= MAX_AMMO)
+    return "…whole and rearmed already. three worlds ask nothing of you yet…";
+  if (god === "Veles" && companion && companion.alive &&
+      companion.hp >= companion.maxHp)
+    return "…your other half is whole. the dead keep their horn…";
+  if (god === "Stribog" && (!companion || !companion.alive))
+    return "…the wind finds no companion to carry you to. wait for their return…";
+  if (god === "Lada" && !g.ents.some((e) => e.kind === "bot" && !e.companion &&
+      e.alive && e.relation === "neutral"))
+    return "…no neutral heart to turn today. keep the blossom…";
+  return null;
+}
+function applyBlessing(g, priest, emit) {
+  const god = priest.god;
+  const rite = PRIESTHOODS[god];
+  const companion = companionOf(g);
+  burst(g, priest.x, priest.y, priest.z + 0.6, rite.color, 26, 2.6);
+  burst(g, g.player.x, g.player.y, g.player.z + 0.6, rite.color, 18, 2);
+  emit(priest.name,
+    `${rite.blessing}. ${god} accepts the ${rite.gift} — ${rite.desc}.`, "bot");
+  if (god === "Perun") {
+    // Thunder opens the way: the walls around you dissolve, and the
+    // quarter is restored elsewhere, never back into the cleared ring.
+    const pcx = Math.floor(g.player.x);
+    const pcy = Math.floor(g.player.y);
+    const pcz = Math.floor(g.player.z);
+    const ring = new Set();
+    for (let cz = pcz; cz <= pcz + 1; cz++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++)
+          if (dx !== 0 || dy !== 0)
+            ring.add(cellKey(pcx + dx, pcy + dy, cz));
+    g.walls = g.walls.filter((w) => w.moving || w.cube ||
+      !ring.has(cellKey(w.cx, w.cy, w.cz)));
+    rebuildWallIndex(g);
+    balanceWalls(g, ring);
+    if (g.access && g.player.grounded)
+      replanAccess(g, emit, false);
+  } else if (god === "Veles") {
+    if (companion && !companion.alive) {
+      const spot = spotNearPlayer(g, 1.7);
+      companion.x = spot.x; companion.y = spot.y; companion.z = spot.z;
+      companion.vz = 0; companion.alive = true; companion.relation = "friend";
+      emit("matrix", `${companion.name} returns from the depths, whole.`, "system");
+    }
+    if (companion)
+      companion.hp = companion.maxHp;
+  } else if (god === "Svarog") {
+    g.ammo = MAX_AMMO;
+    g.regenAt = 1 / 0;
+  } else if (god === "Dažbog") {
+    g.shieldUntil = g.t + 15;
+  } else if (god === "Stribog") {
+    if (companion)
+      teleportPlayerNear(g, companion.x, companion.y, companion.z, 1.7);
+  } else if (god === "Simargl") {
+    let foe = null;
+    let foeD = 1 / 0;
+    for (const e of g.ents) {
+      if (!e.alive || e.relation !== "foe")
+        continue;
+      const d = dist3(e.x, e.y, e.z, g.player.x, g.player.y, g.player.z);
+      if (d < foeD) { foeD = d; foe = e; }
+    }
+    if (foe)
+      teleportPlayerNear(g, foe.x, foe.y, foe.z, 2.6);
+    else if (companion && companion.alive)
+      teleportPlayerNear(g, companion.x, companion.y, companion.z, 1.7);
+  } else if (god === "Mokoš") {
+    g.player.hp = g.player.maxHp;
+    g.healingNow = true;
+    g.healAt = g.t;
+  } else if (god === "Lada") {
+    let best = null;
+    let bestD = 1 / 0;
+    for (const e of g.ents) {
+      if (e.kind !== "bot" || e.companion || !e.alive || e.relation !== "neutral")
+        continue;
+      const d = dist3(e.x, e.y, e.z, g.player.x, g.player.y, g.player.z);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    if (best) {
+      best.relation = "friend";
+      g.stance = "friend";
+      burst(g, best.x, best.y, best.z + 0.5, "#39ff7a", 18, 2);
+      emit(best.name, "Lada's blossom… allied, then. green suits us", "bot");
+    }
+  } else if (god === "Morana") {
+    // The cube trap that gathers the other half: companion drawn to
+    // your side, walls sealed around you both, healing you both.
+    if (companion && !companion.alive) {
+      companion.alive = true;
+      companion.relation = "friend";
+    }
+    trapInCube(g, emit, true);
+    if (companion) {
+      const pcx = Math.floor(g.player.x);
+      const pcy = Math.floor(g.player.y);
+      companion.x = clamp(g.player.x + 0.24, pcx + 0.35, pcx + 0.65);
+      companion.y = clamp(g.player.y - 0.18, pcy + 0.35, pcy + 0.65);
+      companion.z = g.player.z;
+      companion.vz = 0;
+      companion.apartAt = 0;
+      burst(g, companion.x, companion.y, companion.z + 0.5,
+        IDENTITIES[companion.gender].color, 18, 2);
+      emit(companion.name, "winter gathered us. rest, other half — the cube heals us both", "bot");
+    }
+  } else if (god === "Jarilo") {
+    g.regenUntil = g.t + 20;
+  } else if (god === "Svetovid") {
+    g.revealUntil = g.t + 60;
+  } else if (god === "Triglav") {
+    g.player.hp = g.player.maxHp;
+    g.ammo = MAX_AMMO;
+    g.regenAt = 1 / 0;
+    g.healingNow = true;
+    g.healAt = g.t;
+  }
+  g.score += 50; // a completed rite
+}
+// Gifts in the world: reappearing, being gathered, being offered.
+function updateGifts(g, dt, emit) {
+  for (const gift of g.gifts) {
+    if (gift.state === "gone" && g.t >= gift.respawnAt) {
+      placeGift(g, gift);
+      emit("matrix",
+        `A ${gift.name} for ${gift.god} appears somewhere in the cube — look for its yellow circle.`,
+        "system");
+    } else if (gift.state === "world" && g.t >= gift.relocateAt &&
+        dist3(gift.x, gift.y, gift.supportZ,
+          g.player.x, g.player.y, g.player.z) > 4) {
+      placeGift(g, gift); // unclaimed too long: it reappears elsewhere
+    }
+  }
+  // Gathering: walk into a gift to carry it. Taking another drops the
+  // one you carry where you stand, still glowing, still collectible.
+  let nearest = null;
+  let nearestD = 0.8;
+  for (const gift of g.gifts) {
+    if (gift.state !== "world" || g.t < gift.pickupAt)
+      continue;
+    const d = dist(gift.x, gift.y, g.player.x, g.player.y);
+    if (d < nearestD && Math.abs(g.player.z - gift.supportZ) < 1.15) {
+      nearestD = d;
+      nearest = gift;
+    }
+  }
+  if (nearest) {
+    if (g.carried) {
+      const old = g.carried;
+      old.state = "world";
+      old.x = g.player.x;
+      old.y = g.player.y;
+      old.supportZ = supportAt(g, g.player.x, g.player.y, g.player.z + 0.32).z;
+      old.pickupAt = g.t + 2.5;
+      old.relocateAt = g.t + rand(55, 95);
+      emit("matrix",
+        `You set down the ${old.name} for ${old.god} and take up the ${nearest.name} for ${nearest.god}.`,
+        "system");
+      const witness = pick(g.ents.filter((e) => e.kind === "bot" && e.alive));
+      if (witness && Math.random() < 0.6)
+        emit(witness.name,
+          `${g.player.name} set down the ${old.name}. ${old.god}'s žrec will know`, "bot");
+    } else {
+      emit("matrix",
+        `You carry the ${nearest.name} for ${nearest.god}. Bring it to the Žrec of ${nearest.god} — ${PRIESTHOODS[nearest.god].blessing}: ${PRIESTHOODS[nearest.god].desc}.`,
+        "system");
+    }
+    nearest.state = "carried";
+    g.carried = nearest;
+    burst(g, g.player.x, g.player.y, g.player.z + 0.7,
+      PRIESTHOODS[nearest.god].color, 12, 1.6);
+  }
+  // Offering: stand before a žrec. The right gift, spoken whole; the
+  // wrong gift, or none, and the mumbling tells you what is wanted.
+  let priest = null;
+  let priestD = 1.45;
+  for (const e of g.ents) {
+    if (e.kind !== "priest")
+      continue;
+    const d = dist3(e.x, e.y, e.z, g.player.x, g.player.y, g.player.z);
+    if (d < priestD) { priestD = d; priest = e; }
+  }
+  if (!priest)
+    return;
+  faceToward(priest, g.player.x, g.player.y);
+  const rite = PRIESTHOODS[priest.god];
+  if (g.carried && g.carried.god === priest.god) {
+    const refusal = blessingReady(g, priest.god);
+    if (refusal) {
+      if (g.t >= priest.mumbleAt) {
+        priest.mumbleAt = g.t + 8;
+        emit(priest.name, refusal, "bot");
+      }
+      return;
+    }
+    const gift = g.carried;
+    g.carried = null;
+    gift.state = "gone";
+    gift.respawnAt = g.t + rand(18, 35); // the offering reappears in time
+    applyBlessing(g, priest, emit);
+  } else if (g.t >= priest.mumbleAt) {
+    priest.mumbleAt = g.t + 10;
+    emit(priest.name, g.carried
+      ? `…${g.carried.name}… not for ${priest.god}. bring the ${rite.gift}… ${rite.blessing.toLowerCase()}…`
+      : `…bring the ${rite.gift}… ${rite.blessing.toLowerCase()} — ${rite.desc}…`,
+      "bot");
+  }
+}
+
 function update(g, dt, input, emit) {
   if (g.over) {
     sfxHealing(false);
@@ -6399,7 +6850,26 @@ function update(g, dt, input, emit) {
     g.ammo += 1;
     g.regenAt = g.ammo < MAX_AMMO ? g.t + FIREBALL_RELOAD : 1 / 0;
   }
+  updateGifts(g, dt, emit); // gathering and offering, where you stand
   const inactive = g.t - g.lastActive > 3;
+  if (trapped && g.cubeHealsCompanion) {
+    const companion = companionOf(g);
+    if (companion && companion.alive &&
+        dist3(companion.x, companion.y, companion.z,
+          g.player.x, g.player.y, g.player.z) < 2.5)
+      companion.hp = Math.min(companion.maxHp, companion.hp + 5 * dt);
+  }
+  if (g.t < g.regenUntil) {
+    // Jarilo's spring renewal, for both halves of the soul.
+    if (g.player.hp < g.player.maxHp) {
+      g.healingNow = true;
+      g.healAt = g.t;
+      g.player.hp = Math.min(g.player.maxHp, g.player.hp + 5 * dt);
+    }
+    const companion = companionOf(g);
+    if (companion && companion.alive)
+      companion.hp = Math.min(companion.maxHp, companion.hp + 5 * dt);
+  }
   if ((trapped || inactive) && g.player.hp < g.player.maxHp) {
     g.healingNow = true;
     g.healAt = g.t; // healing: the viewport glows blue
@@ -6437,6 +6907,36 @@ function update(g, dt, input, emit) {
       continue;
     }
     updateVertical(g, e, dt);
+    if (e.kind === "priest") {
+      // The žreci wait. Mostly still in their god's levels, drifting
+      // rarely to another waiting place — Stribog's often, never
+      // crouching; Mokoš's and Morana's low and folded. They face a
+      // pilgrim who comes near. No fighting, ever.
+      const deity = DEITIES[e.god];
+      if (g.t >= e.wanderAt) {
+        e.wanderAt = g.t + (e.god === "Stribog" ? rand(6, 12) : rand(20, 42));
+        const spot = priestSpot(g, e.god);
+        e.tx = spot.x; e.ty = spot.y; e.tz = spot.z;
+      }
+      const pd = dist3(e.x, e.y, e.z, g.player.x, g.player.y, g.player.z);
+      if (pd < 3)
+        faceToward(e, g.player.x, g.player.y);
+      else if (dist3(e.x, e.y, e.z, e.tx, e.ty, e.tz) > 0.7)
+        aiSeek(g, e, e.tx, e.ty, e.tz, dt, e.god === "Stribog" ? 1.25 : 0.55);
+      if (deity.neverCrouch) {
+        e.crouching = false;
+        if (e.grounded && Math.random() < dt * 0.3)
+          tryJump(g, e);
+      } else if (deity.crouchOften || e.god === "Morana") {
+        if (g.t >= e.crouchAt) {
+          e.crouching = Math.random() < 0.7;
+          e.crouchAt = g.t + rand(1.5, 3.5);
+        }
+      } else if (e.grounded) {
+        e.crouching = false;
+      }
+      continue;
+    }
     if (e.kind === "healer" && e.relation !== "foe") {
       const hurt = g.player.hp < 75;
       if (g.t >= e.wanderAt) {
@@ -6869,7 +7369,7 @@ function update(g, dt, input, emit) {
       // Morana's fire finds Jarilo and no one else.
       candidates.push(...g.ents.filter((e) => e.alive && e.id === p.huntId));
     } else if (p.mode === "foes") {
-      candidates.push(...g.ents.filter((e) => e.alive && e.id !== p.fromId && (e.relation === "foe" || p.fromPlayer && e.relation === "neutral")));
+      candidates.push(...g.ents.filter((e) => e.alive && e.kind !== "priest" && e.id !== p.fromId && (e.relation === "foe" || p.fromPlayer && e.relation === "neutral")));
     } else if (p.mode === "players") {
       candidates.push(g.player, ...g.ents.filter((e) => e.alive && e.kind === "bot"));
     } else {
@@ -6911,7 +7411,23 @@ function update(g, dt, input, emit) {
   if (g.t >= g.chatAt) {
     g.chatAt = g.t + rand(15, 26);
     const bots = g.ents.filter((e) => e.kind === "bot" && e.alive);
-    if (bots.length > 0) {
+    if (Math.random() < 0.22) {
+      // A žrec mumbles somewhere in the cube, half in trance.
+      const priest = pick(g.ents.filter((e) => e.kind === "priest"));
+      if (priest) {
+        const rite = PRIESTHOODS[priest.god];
+        emit(priest.name, pick([
+          `…${rite.gift}… the ${rite.gift} for ${priest.god}…`,
+          `…level ${levelOf(priest)}… waiting… ${rite.blessing.toLowerCase()}…`,
+          "…žrtev… bring the offering…"
+        ]), "bot");
+      }
+    } else if (g.carried && bots.length > 0 && Math.random() < 0.4) {
+      const speaker = pick(bots);
+      emit(speaker.name,
+        `${g.player.name} carries the ${g.carried.name}. the Žrec of ${g.carried.god} will be pleased`,
+        "bot");
+    } else if (bots.length > 0) {
       const speaker = pick(bots);
       const own = DEITY_LINES[speaker.name];
       emit(speaker.name,
@@ -6924,6 +7440,8 @@ function entColor(g, e) {
     return IDENTITIES[e.gender].color;
   if (e.kind === "player")
     return g.stance === "friend" ? "#39ff7a" : "#ff3b4e";
+  if (e.kind === "priest")
+    return PRIESTHOODS[e.god].dim; // the god's colour, dimmed: candle to their sun
   if (e.kind === "healer")
     return e.relation === "foe" ? "#ff3b4e" : "#38b6ff";
   if (e.kind === "enemy")
@@ -7343,7 +7861,7 @@ function draw(ctx, g, w, h) {
     if (!p)
       continue;
     // Crouching halves the sprite; jumping lifts its feet off the floor.
-    const spriteH = entHeight(e) * focal / p.forward;
+    const spriteH = entHeight(e) * (e.kind === "priest" ? 1.18 : 1) * focal / p.forward;
     const spriteW = spriteH * 0.8;
     const bottom = yAt(e.z, p.forward);
     const top = bottom - spriteH;
@@ -7434,11 +7952,100 @@ function draw(ctx, g, w, h) {
       ctx.shadowBlur = RENDER_LITE ? 0 : 4;
       ctx.fillText(e.name, p.sx, top - fontSize * 0.9);
       ctx.shadowBlur = 0;
+      if (e.kind === "priest") {
+        // No health bar for a žrec — instead, the offering diamond,
+        // bright when you carry this god's gift.
+        const rite = PRIESTHOODS[e.god];
+        const match = g.carried && g.carried.god === e.god;
+        const ds = clamp(spriteH * 0.07, 4, 11);
+        ctx.save();
+        ctx.translate(p.sx, top - fontSize * 1.7);
+        ctx.rotate(REDUCED_MOTION ? 0 : Math.sin(g.t * 2.4) * 0.35);
+        ctx.fillStyle = rite.color;
+        ctx.globalAlpha = match ? 1 : 0.45;
+        ctx.shadowColor = rite.color;
+        ctx.shadowBlur = match && !RENDER_LITE ? 14 : 0;
+        ctx.beginPath();
+        ctx.moveTo(0, -ds);
+        ctx.lineTo(ds * 0.7, 0);
+        ctx.lineTo(0, ds);
+        ctx.lineTo(-ds * 0.7, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        ctx.textAlign = "left";
+        continue;
+      }
       const bw = clamp(spriteW * 0.8, 26, 90);
       ctx.fillStyle = "rgba(255,255,255,0.2)";
       ctx.fillRect(p.sx - bw / 2, top - fontSize * 0.7, bw, 3.5);
       ctx.fillStyle = entColor(g, e);
       ctx.fillRect(p.sx - bw / 2, top - fontSize * 0.7, bw * clamp(e.hp / e.maxHp, 0, 1), 3.5);
+      ctx.textAlign = "left";
+    }
+  }
+  // The gifts: smaller than any character, floating and turning above
+  // a small yellow circle on the ground beneath each one, glowing in
+  // their god's colour — the same colour their žrec wears dimmed.
+  for (const gift of g.gifts) {
+    if (gift.state !== "world")
+      continue;
+    const p = project(gift.x, gift.y);
+    if (!p || p.forward > 19)
+      continue;
+    const rite = PRIESTHOODS[gift.god];
+    const bobZ = REDUCED_MOTION ? 0.45
+      : 0.45 + Math.sin(g.t * 2.2 + gift.phase) * 0.07;
+    const cy = yAt(gift.supportZ + bobZ, p.forward);
+    // The yellow circle on the ground beneath it.
+    const groundY = yAt(gift.supportZ, p.forward);
+    if (!pointHidden(p.sx, groundY, p.forward)) {
+      const rx = clamp(0.34 * focal / p.forward, 2, 90);
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,220,40,0.95)";
+      ctx.fillStyle = "rgba(255,220,40,0.16)";
+      ctx.lineWidth = clamp(rx * 0.09, 1, 3);
+      ctx.shadowColor = "#ffdc28";
+      ctx.shadowBlur = RENDER_LITE ? 0 : 7;
+      ctx.beginPath();
+      ctx.ellipse(p.sx, groundY, rx, rx * 0.32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (pointHidden(p.sx, cy, p.forward))
+      continue;
+    const ds = clamp(0.17 * focal / p.forward, 2.5, 34);
+    ctx.save();
+    ctx.translate(p.sx, cy);
+    ctx.rotate(REDUCED_MOTION ? 0 : Math.sin(g.t * 1.8 + gift.phase) * 0.5);
+    ctx.shadowColor = rite.color;
+    ctx.shadowBlur = RENDER_LITE ? 0 : 16;
+    const gem = ctx.createRadialGradient(0, -ds * 0.3, 1, 0, 0, ds * 1.4);
+    gem.addColorStop(0, "#ffffff");
+    gem.addColorStop(0.4, rite.color);
+    gem.addColorStop(1, rite.dim);
+    ctx.fillStyle = gem;
+    ctx.beginPath();
+    ctx.moveTo(0, -ds);
+    ctx.lineTo(ds * 0.68, 0);
+    ctx.lineTo(0, ds);
+    ctx.lineTo(-ds * 0.68, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+    if (p.forward < 7.5) {
+      const fontSize = clamp(ds * 0.62, 9, 14);
+      ctx.font = `${fontSize}px ui-monospace, monospace`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = rite.color;
+      ctx.shadowColor = "rgba(0,0,0,0.9)";
+      ctx.shadowBlur = RENDER_LITE ? 0 : 4;
+      ctx.fillText(`${gift.name} · ${gift.god}`, p.sx, cy - ds - fontSize * 0.5);
+      ctx.shadowBlur = 0;
       ctx.textAlign = "left";
     }
   }
@@ -7600,16 +8207,40 @@ function draw(ctx, g, w, h) {
     ctx.strokeRect(mapX + g.access.goal.cx * cell + 0.5,
       mapY + g.access.goal.cy * cell + 0.5, cell - 1, cell - 1);
   }
+  const revealed = g.t < g.revealUntil; // Svetovid's four faces
+  for (const gift of g.gifts) {
+    if (gift.state !== "world")
+      continue;
+    if (!revealed && Math.floor(gift.supportZ) + 1 !== level)
+      continue;
+    ctx.fillStyle = "#ffdc28";
+    ctx.beginPath();
+    ctx.arc(mapX + gift.x * cell, mapY + gift.y * cell,
+      Math.max(1.8, cell * 0.3), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PRIESTHOODS[gift.god].color;
+    ctx.beginPath();
+    ctx.arc(mapX + gift.x * cell, mapY + gift.y * cell,
+      Math.max(1, cell * 0.16), 0, Math.PI * 2);
+    ctx.fill();
+  }
   for (const e of g.ents) {
     if (!e.alive)
       continue;
-    const sameLevel = levelOf(e) === level;
+    const sameLevel = revealed || levelOf(e) === level;
     ctx.globalAlpha = sameLevel ? 1 : 0.35;
     ctx.fillStyle = entColor(g, e);
     ctx.beginPath();
     ctx.arc(mapX + e.x * cell, mapY + e.y * cell,
       Math.max(2, cell * (sameLevel ? 0.34 : 0.24)), 0, Math.PI * 2);
     ctx.fill();
+    if (e.kind === "priest" && sameLevel) {
+      ctx.strokeStyle = PRIESTHOODS[e.god].color;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(mapX + e.x * cell, mapY + e.y * cell, Math.max(3, cell * 0.46), 0, Math.PI * 2);
+      ctx.stroke();
+    }
     if (e.companion) {
       ctx.strokeStyle = "rgba(255,255,255,0.9)";
       ctx.lineWidth = 1.2;
@@ -7678,6 +8309,52 @@ function draw(ctx, g, w, h) {
     ctx.stroke();
   }
   ctx.restore();
+  if (g.t < g.shieldUntil && !g.over) {
+    // Dažbog's sun shield: a gold rim on the world.
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,232,115,${0.55 + 0.3 * Math.sin(g.t * 5)})`;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = "#ffe873";
+    ctx.shadowBlur = RENDER_LITE ? 0 : 12;
+    ctx.strokeRect(5, 5, w - 10, h - 10);
+    ctx.restore();
+  }
+  if (g.carried && !g.over) {
+    // The carried gift hovers above the crosshair, in the world,
+    // announcing the pilgrimage to everyone.
+    const rite = PRIESTHOODS[g.carried.god];
+    const bob = REDUCED_MOTION ? 0 : Math.sin(g.t * 2.4) * 3;
+    const gy = cyp - 48 + bob;
+    ctx.save();
+    ctx.translate(cxp, gy);
+    ctx.rotate(REDUCED_MOTION ? 0 : Math.sin(g.t * 1.8) * 0.4);
+    ctx.shadowColor = rite.color;
+    ctx.shadowBlur = RENDER_LITE ? 0 : 16;
+    const gem = ctx.createRadialGradient(0, -4, 1, 0, 0, 18);
+    gem.addColorStop(0, "#ffffff");
+    gem.addColorStop(0.4, rite.color);
+    gem.addColorStop(1, rite.dim);
+    ctx.fillStyle = gem;
+    ctx.beginPath();
+    ctx.moveTo(0, -13);
+    ctx.lineTo(9, 0);
+    ctx.lineTo(0, 13);
+    ctx.lineTo(-9, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = rite.color;
+    ctx.shadowColor = "rgba(0,0,0,0.9)";
+    ctx.shadowBlur = RENDER_LITE ? 0 : 4;
+    ctx.fillText(`${g.carried.name} → Žrec of ${g.carried.god}`, cxp, gy - 20);
+    ctx.restore();
+  }
   const orbR = clamp(Math.min(w, h) * 0.115, 34, 66);
   const bobY = g.moving ? Math.abs(Math.sin(g.t * 5.2)) * orbR * 0.14 : Math.sin(g.t * 1.8) * orbR * 0.03;
   const recoil = clamp(1 - (g.t - g.lastShot) / 0.16, 0, 1);
@@ -7770,14 +8447,24 @@ function welcomeMessages(g) {
   const me = IDENTITIES[g.gender];
   const other = IDENTITIES[otherGender(g.gender)];
   return [
-    { from: "matrix", text: `${me.name} ${me.symbol} appears in the 24×24×24 cube at level ${levelOf(g.player)} — everyone appears and reappears at a random available position on a random level, never inside a wall, sometimes in free fall. ${other.name} ${other.symbol} is somewhere in the cube too. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Tap a wall to access it: a path of movement and jumps onto its top, "Access granted" or "Access denied", overriding auto-approach and auto-aim. Damage flashes red, healing glows blue. The minimap shows your level. A quarter of the cube is wall; 5% of it changes every 12 seconds.`, kind: "system" },
+    { from: "matrix", text: `${me.name} ${me.symbol} appears in the 24×24×24 cube at level ${levelOf(g.player)} — everyone appears and reappears at a random available position on a random level, never inside a wall, sometimes in free fall. ${other.name} ${other.symbol} is somewhere in the cube too. 🔺 jump (1.5 wall heights — onto a wall), 🔻 crouch to half height; both work together. Tap a wall or the visible ground to access it: a path of movement and jumps onto its top or onto that ground, "Access granted" or "Access denied", overriding auto-approach and auto-aim. Damage flashes red, healing glows blue. The minimap shows your level. A quarter of the cube is wall; 5% of it changes every 12 seconds.`, kind: "system" },
     { from: other.name, text: `battle first, ${me.name} — i follow when no enemy is in range, wherever the cube dropped me. the ♀️♂️❔ switch swaps us, but switching kills you first`, kind: "bot" },
     { from: "Perun", text: `${me.name}. ally me or challenge me — your call. i'll be up high`, kind: "bot" },
-    { from: "Triglav", text: "seven violet ones, and they reappear. plasma hits twice as hard as fire. my three heads keep their levels — Perun high, Svarog mid, Veles low. good luck", kind: "bot" }
+    { from: "Triglav", text: "seven violet ones, and they reappear. plasma hits twice as hard as fire. my three heads keep their levels — Perun high, Svarog mid, Veles low. good luck", kind: "bot" },
+    { from: "matrix", text: "Twelve žreci wait in the cube, one for each god, in dimmed colours. Gifts float glowing over small yellow circles — carry one above your crosshair to its god's žrec for a blessing. Tap the visible ground, not only walls, to path there: Access granted, or denied.", kind: "system" }
   ];
 }
 function botReply(text, playerName) {
   const s = text.toLowerCase();
+  if (s.includes("žrec") || s.includes("zrec") || s.includes("priest") ||
+      s.includes("gift") || s.includes("blessing") || s.includes("offering") ||
+      s.includes("žrtev") || s.includes("sacrifice"))
+    return pick([
+      "the žreci wait in their gods' levels, dim colours, mumbling. bring each his gift — it floats glowing over a yellow circle — and the blessing is yours",
+      "one gift at a time, monk, hovering over your crosshair for all to see. take another and the first falls where you stand",
+      "Morana's žrec gathers your other half into the healing cube. winter is merciful, priced in winter bone",
+      "a žrec who cannot help yet refuses the gift. even temples keep accounts"
+    ]);
   // Ask about a god, and that god answers for their nature.
   const lore = [
     ["perun", "sky and thunder. i seek the heights and strike downward — one of Triglav's three heads"],
@@ -7930,6 +8617,25 @@ function botReply(text, playerName) {
     if (!text) return;
     inputEl.value = "";
     emit(game.player.name, text, "player");
+    if (/žrec|zrec|priest|blessing|offering/i.test(text)) {
+      var priests = game.ents.filter(function (e) { return e.kind === "priest"; });
+      var namedGod = priests.filter(function (e) {
+        return text.toLowerCase().includes(e.god.toLowerCase());
+      })[0];
+      var priest = namedGod || priests.sort(function (a, b) {
+        return dist3(a.x, a.y, a.z, game.player.x, game.player.y, game.player.z) -
+          dist3(b.x, b.y, b.z, game.player.x, game.player.y, game.player.z);
+      })[0];
+      if (priest) {
+        var rite = PRIESTHOODS[priest.god];
+        window.setTimeout(function () {
+          emit(priest.name,
+            "…bring the " + rite.gift + "… " + rite.blessing.toLowerCase() +
+            " — " + rite.desc + "… level " + levelOf(priest) + "…", "bot");
+        }, rand(700, 1500));
+        return;
+      }
+    }
     var bots = game.ents.filter(function (e) { return e.kind === "bot" && e.alive; });
     if (bots.length > 0) {
       var companion = bots.filter(function (e) { return e.companion; })[0];
@@ -8272,6 +8978,23 @@ function botReply(text, playerName) {
           Math.max(0, Math.ceil(companion.respawnAt - game.t)) + "s";
       $("companionText").style.color = other.color;
     }
+    var giftEl = $("giftText");
+    if (game.carried) {
+      giftEl.textContent = "◆ " + game.carried.name.toUpperCase() +
+        " → ŽREC OF " + game.carried.god.toUpperCase();
+      giftEl.style.color = PRIESTHOODS[game.carried.god].color;
+    } else if (game.t < game.shieldUntil) {
+      giftEl.textContent = "☀ SUN SHIELD " + Math.ceil(game.shieldUntil - game.t) + "s";
+      giftEl.style.color = "#ffe873";
+    } else if (game.t < game.revealUntil) {
+      giftEl.textContent = "◉ FOUR FACES " + Math.ceil(game.revealUntil - game.t) + "s";
+      giftEl.style.color = "#b8a2ff";
+    } else if (game.t < game.regenUntil) {
+      giftEl.textContent = "🌱 SPRING RENEWAL " + Math.ceil(game.regenUntil - game.t) + "s";
+      giftEl.style.color = "#7fe86f";
+    } else {
+      giftEl.textContent = "";
+    }
     $("stanceText").textContent = game.stance === "friend" ? "FRIEND" : "FOE";
     var dot = $("stanceDot");
     var stanceColor = game.stance === "friend" ? "#39ff7a" : "#ff3b4e";
@@ -8305,7 +9028,7 @@ function botReply(text, playerName) {
     var status = game.over ? "" : trapped
       ? "CUBE TRAP · +5%/s · " + Math.ceil(game.trappedUntil - game.t) + "s"
       : accessMsg ? accessMsg.text
-      : game.access ? "◎ ACCESS · LV " + (game.access.goal.cz + 1) + " WALL · TAP WALL TO REDIRECT"
+      : game.access ? "◎ ACCESS · " + (game.access.goal.ground ? "GROUND" : "LV " + (game.access.goal.cz + 1) + " WALL") + " · TAP TO REDIRECT"
       : lock ? "◉ LOCK " + lock.name + (game.ammo > 0 ? " · AUTOFIRE" : " · NO FIREBALLS")
       : auto ? "◎ AUTO " + auto.name + " · LV " + levelOf(auto)
       : inactive && game.player.hp < 100 ? "RESTING · +5%/s" : "";
